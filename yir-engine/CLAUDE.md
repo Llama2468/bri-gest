@@ -9,6 +9,7 @@ The spec is `YIR_SPEC.md` (v0.7). **Read its "Status and handover" section first
 - **Reproducibility.** Raw API responses are cached and immutable (`data/raw/`). Monte Carlo is seeded. Every output carries `scoring_version` and the run ID.
 - **Provenance.** Every number shown on the site traces to a source field: abstract, OpenAlex, iCite or SJR, each with `fetched_at`.
 - **Guards before trust.** The §5 code guards run on every LLM record. On a failure, the record goes to the review queue; never silently fix it.
+- **Banked years are immutable.** Once a calendar year is built and marked `banked` in `config/corpus.yaml`, `yir run --window <year>` refuses to re-run it without `--force` plus a logged reason (YIR_SPEC §1b). The only thing allowed to touch a banked year afterwards is `scripts/check_retractions.py` (§7a), and only the retraction flag — never scores, abstracts or rank.
 
 ## Conventions
 - Python ≥ 3.11, `src/` layout, pydantic models that mirror `schema/*.json`, type hints, `ruff` + `pytest`.

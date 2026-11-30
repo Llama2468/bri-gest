@@ -1,7 +1,7 @@
 # Endocrine Year-in-Review Engine: Build Specification
 
-**Version:** 0.7 (27 Nov 2026). It records the state of play and hands over to Claude Code for steps 3–7 of iteration 1. There are no design changes from 0.6.
-**Date:** 2026-11-26
+**Version:** 0.8 (30 Nov 2026). Adds the year selector — current (rolling 12 months) plus one banked past calendar year — and a light-pass retraction checker for banked years. No other design changes from 0.7.
+**Date:** 2026-11-30
 **Owner:** Brian Corley
 **Builder:** Claude Code
 **Companion docs:**
@@ -38,6 +38,12 @@
 - Step 3 needs **recorded PubMed XML fixtures**, which don't exist yet. First write `scripts/record_fixtures.py`. It is the one live-network script: efetch XML for the 83 pilot PMIDs plus ~10 Mendelian randomisation decoys and ~5 erratum/comment records, saved to `tests/fixtures/raw_xml/`. Run it once with `NCBI_API_KEY`, then commit the XML.
 - CI ruff runs the current default rule set, which is stricter than older ruff. Use `X | None`, not `Optional[X]` (UP045). Use `re.DOTALL`, not `re.S`. Prefer dict literals over `dict()`. Use `int(np.rint(x))` for numpy rounding.
 - Bri-gest repo rules still apply: whole-file rewrites for tool HTML, `yir_*` storage keys, no `?.`/`??` in page JS, a single delegated `data-action` listener, `esc()` on all data strings. The page template already follows them. Keep it that way when step 6 generates `../yir/index.html`.
+
+### Changes from 0.7
+
+- **Year selection (section 1b, new).** The year selector ships in iteration 1, not iteration 2: **current** (rolling 12-month window ending today, re-run freely) plus **one past calendar year**, built once and **banked** — frozen, immutable, re-processed only via an explicit `--force` plus a logged reason.
+- **Light-pass retraction checker (section 7a).** Banked years don't get the current year's weekly re-fetch, so a separate, narrow script checks banked PMIDs for retractions only. It never touches scores, abstracts or ranking.
+- New config: `current_window`, `banked_years` in `config/corpus.yaml`. New planned file: `scripts/check_retractions.py` (section 12).
 
 ### Changes from 0.6
 
@@ -145,6 +151,17 @@ Streams are assigned by the paper's primary `domain`. A paper never appears in b
 
 **Caveat:** citations cannot rescue a paper that Stage 1 placed below 150. That is acceptable only because J dominates A at this age. Revisit this if the window is ever more than 18 months.
 
+## 1b. Year selection: current (rolling) and banked history (decided 30 Nov 2026)
+
+The site's year selector (section 7) offers:
+
+- **Current.** A rolling 12-month window ending today (`current_window: {type: rolling, months_back: 12}` in `config/corpus.yaml`). Re-harvested and rescored on whatever cadence the owner runs `yir run`; every number on the page can change between runs. The card shows "data as of `<run date>`."
+- **One past year.** A fixed calendar window (Jan 1–Dec 31) for the year immediately before the current rolling window's start. Built once with the full step 3–7 pipeline, then **banked**: the output (`data/yir_<year>.json`, run report) is committed and never regenerated. `config/corpus.yaml`'s `banked_years.<year>.status` moves from `pending` to `banked` (with `banked_at`) on first successful build. `yir run --window <year>` refuses to re-run a `banked` year without an explicit `--force`, paired with a one-line reason in the run log — the same "deliberate, reviewed decision" bar as changing a PubMed query string in the digest tools.
+
+**Why bank rather than re-run.** A calendar year's PubMed window is fixed, but re-running it is not a safe no-op: classification is one LLM call per paper with no determinism guarantee, and PubMed indexing lag can still add late records inside what looks like a closed window. Re-running would risk silently drifting a dataset readers may already have cited. Freezing it removes that risk, and the cost, of re-harvesting and re-classifying hundreds of papers for no benefit.
+
+**The one gap banking opens.** Section 7a's retraction/correction flag depends on the current year's weekly re-fetch of finalists. A banked year has no such re-fetch. Section 7a adds a light-pass retraction checker for exactly this gap, instead of full reprocessing.
+
 ## 2. Scope parameters (versioned in `config/corpus.yaml`)
 
 Unchanged from 0.1:
@@ -175,7 +192,8 @@ Bri-gest's hard-coded impact factors are used for **display only** (the "IF ≥ 
 ## 3. Architecture
 
 ```
-yir run --window 2026 [--incremental]          (CLI; GitHub Actions weekly in iteration 2)
+yir run --window current [--incremental]       (rolling 12 months; CLI, GitHub Actions weekly in iteration 2)
+yir run --window 2025                           (banked calendar year; refuses to re-run once banked without --force; section 1b)
   harvest     E-utilities esearch/efetch (XML) → raw/*.xml (cached, immutable)
   dedupe      DOI→PMID; co-publication merge; errata/comments → excluded log
   rules       design class, phase, n, registry IDs, funding sentence, MeSH→domain prior, outcome-type hints
@@ -186,7 +204,8 @@ yir run --window 2026 [--incremental]          (CLI; GitHub Actions weekly in it
   score       final C, S, A per finalist → composite (geometric default) → effective-importance report
   sensitivity Monte Carlo rank bands; flags papers whose band crosses the top-N line
   review      triage queue → human confirm/override (CSV round-trip in iteration 1; web form later)
-  build       data/yir.json → site/ (prototype HTML as template)
+  build       data/yir_<window>.json → site/ (prototype HTML as template)
+  retract-check  (banked years only, manual/annual) — light PubMed re-query for retractions; section 7a
   validate    (iteration 2) back-test against guideline uptake; rater-agreement report
 ```
 
@@ -422,7 +441,7 @@ The atlas has no paper → node relation today; all its edge types are node → 
 - Sort by C, S, A, composite or date. An aggregation toggle switches between geometric and arithmetic.
 - The weight panel shows sliders with effective importance beside each, and warns above 60%.
 - The Method tab shows the formulas, the credibility table, the salience rubric, the journal-percentile refresh date, the run log and the excluded log.
-- Also in this build: OA facet, atlas-node links, year selector, "copy as citation list", "new since last visit".
+- Also in this build: OA facet, atlas-node links, a **year selector** — Current (rolling 12 months, "data as of `<date>`") and one banked past calendar year, frozen and labelled "archived" (section 1b) — "copy as citation list", "new since last visit".
 
 ## 7a. Abstracts on cards
 
@@ -455,6 +474,8 @@ The OpenAlex call that already runs in Stage 2 returns the licence on each locat
 **Expected share shown in full:** OA status and licence come from the Stage 2 OpenAlex call. Fully OA journals (Front Endocrinol, many Nat Commun-type venues) will mostly show full abstracts. Subscription flagships (NEJM, Lancet, Diabetes Care) will mostly show the structured result plus a PubMed link. The run report states the proportion per stream.
 
 **Data currency.** NLM's terms require redistributed data to be kept current or clearly marked as possibly out of date. The weekly run re-fetches finalists' records and shows a "data as of" date. Retracted or corrected records are flagged on the card.
+
+**Retraction checking for banked years (section 1b).** A banked year has no weekly re-fetch. `scripts/check_retractions.py` re-queries PubMed for that year's PMIDs only (one batched `efetch`), checks for a `RetractionIn`/`RetractionOf` entry, and flags affected cards. It changes nothing else — scores, abstracts and rank stay exactly as banked. Run it manually, or annually; it is not part of `yir run`.
 
 ## 8. Lessons from the pilot (encode as tests)
 
@@ -497,6 +518,7 @@ These are unchanged from 0.1 (pt lag, co-publication, issue-dated records, guide
 - Static site generated from the prototype template.
 - Tests: pilot fixtures, the guards, and scoring golden files.
 - Two streams with the two-stage top-100 selection and journal caps (section 1a), and licence-gated abstracts on cards in `public` mode (section 7a).
+- Year selector: current (rolling 12 months) plus one banked past calendar year (section 1b), with the light-pass retraction checker for banked years (section 7a).
 - Identifier capture for the evidence graph (section 6a.1). No family grouping or atlas edges yet.
 - Backfill the 83 pilot records into the new schema (LLM pass), then run 2026 year to date across the full journal list.
 
@@ -518,14 +540,15 @@ bri-gest/
   CLAUDE.md                  # existing Bri-gest conventions (root) — unchanged
   endo/index.html            # existing; JOURNAL_GROUPS = source of truth for config/journals.yaml
   yir/                       # PUBLISHED: built static site → https://llama2468.github.io/bri-gest/yir/
-    index.html  data/yir_2026.json  data/excluded_2026.json
+    index.html  data/yir_current.json  data/excluded_current.json  data/yir_<banked-year>.json  data/excluded_<banked-year>.json
   yir-engine/                # NOT published as a page (no index.html); Python pipeline
     CLAUDE.md                # YIR conventions (from claude/yir-CLAUDE.md in the Endocrine CPD project)
     pyproject.toml           # python ≥3.11; deps: httpx, pydantic, numpy, scipy, pyyaml, jinja2, anthropic, lxml, pytest
     .env.example             # NCBI_API_KEY, NCBI_EMAIL, OPENALEX_API_KEY, ANTHROPIC_API_KEY
-    config/  corpus.yaml (incl. journal_caps, programme_caps)  atc_map.yaml  programmes.yaml  journals.yaml  scoring.yaml  journals_sjr.csv  nz_access.yaml  site.yaml  vocab.yaml
+    config/  corpus.yaml (incl. journal_caps, programme_caps, current_window, banked_years — section 1b)  atc_map.yaml  programmes.yaml  journals.yaml  scoring.yaml  journals_sjr.csv  nz_access.yaml  site.yaml  vocab.yaml
     schema/  paper.json  paper_llm.json  excluded.json
     prompts/ classify_system.md  classify_user.jinja
+    scripts/ record_fixtures.py (step 3, one live run, fixtures only)  check_retractions.py (banked years, manual/annual, section 7a)
     src/yir/ harvest.py dedupe.py rules.py classify.py stream.py select.py enrich.py score.py sensitivity.py review.py build.py cli.py
     tests/   fixtures/pilot_83.json  fixtures/raw_xml/  test_*.py
     template/ (from claude/yir-site-template.html)
@@ -551,8 +574,8 @@ bri-gest/
 > 3. `scripts/record_fixtures.py` (one live run, then commit the XML) → `harvest.py`, `dedupe.py`, `rules.py` against the recorded XML. Include identifier capture (section 6a.1) and the Mendelian randomisation exclusion (lesson 9).
 > 4. `classify.py`: Anthropic API, strict JSON schema, the section 5 guards. On guard failure, the record goes to the review queue. Test with recorded LLM responses.
 > 5. `enrich.py`: OpenAlex (one call per stream, 100 DOIs) and iCite. Populate `config/journals_sjr.csv` and switch `journal_prior_source` to SJR.
-> 6. `stream.py`, `select.py` (two-stage selection, journal caps, boundary report, triage queue CSV), then `build.py`, rendering the template into `../yir/index.html`. Bump the page `VERSION` to `yir-v0.2`. Check at 360 px and 1280 px with no overflow or console errors, and run `node .github/scripts/check-syntax.js`.
-> 7. `cli.py` and the run report (section 9), plus the independent-review checklist (yir-engine `CLAUDE.md`).
+> 6. `stream.py`, `select.py` (two-stage selection, journal caps, boundary report, triage queue CSV), then `build.py`, rendering the template into `../yir/index.html`. Bump the page `VERSION` to `yir-v0.2`. Check at 360 px and 1280 px with no overflow or console errors, and run `node .github/scripts/check-syntax.js`. `build.py` must support both window modes (current/rolling and banked calendar year, section 1b) and refuse to overwrite a `banked` year without `--force`.
+> 7. `cli.py` and the run report (section 9), plus the independent-review checklist (yir-engine `CLAUDE.md`). Also `scripts/check_retractions.py` for banked years (section 7a) — separate from `cli.py`, not part of `yir run`.
 >
 > Stop after step 3 and show me the harvest counts per journal and stream, and the exclusion log by rule, before running any LLM calls.
 
@@ -572,6 +595,12 @@ bri-gest/
 - A non-GRADE consensus or guideline starts at credibility 0.6.
 - The interim IF-percentile journal prior is used until SJR is added in step 5.
 - Steps 3–7 are handed to Claude Code.
+
+**Resolved (30 Nov 2026)**
+
+- Year selector ships in iteration 1: current (rolling 12 months back from today) plus one banked past calendar year (section 1b).
+- Banked years are immutable once built; re-processing needs an explicit `--force` and a logged reason.
+- A light-pass retraction checker (`scripts/check_retractions.py`) covers banked years only; it never rescores or touches abstracts (section 7a).
 
 **Open**
 

@@ -1,6 +1,11 @@
-# Corpus parameters (YIR_SPEC §1a, §2). Harvest logic arrives in step 3.
+# Corpus parameters (YIR_SPEC §1a, §1b, §2). Harvest logic arrives in step 3.
 date_field: edat
-window: {from: "2026-01-01", to: "2026-11-26"}
+
+# Year selection (YIR_SPEC §1b, decided 30 Nov 2026)
+current_window: {type: rolling, months_back: 12}   # "Current" tab; re-run freely, re-harvests every run
+banked_years:                                       # "<year>" tabs; built once, then frozen
+  "2025": {type: calendar, from: "2025-01-01", to: "2025-12-31", status: pending}
+
 streams:
   diabetes_metabolism: [diabetes_metabolism, obesity_metabolic, lipids]
   endocrinology: [thyroid, pituitary, adrenal, bone_calcium, reproductive_endocrinology, neuroendocrine, genetics, acute_endocrinology, research_qi, pregnancy_endocrinology]
