@@ -139,28 +139,61 @@ def harvested_to_paper(record: Harvested, result: classify_mod.ClassifyResult, i
     )
 
 
+def _load_checkpoint(checkpoint_path: Path | None) -> dict[str, classify_mod.ClassifyResult]:
+    if checkpoint_path is None or not checkpoint_path.exists():
+        return {}
+    done: dict[str, classify_mod.ClassifyResult] = {}
+    for line in checkpoint_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            result = classify_mod.ClassifyResult.model_validate_json(line)
+            done[result.pmid] = result
+    return done
+
+
 def classify_all(
     records: list[Harvested], scoring_cfg: dict, if_pct: dict[str, float], classify_fetch: ClassifyFetch,
+    *, checkpoint_path: Path | None = None,
 ) -> tuple[list[Paper], list[dict], list[str]]:
     """Returns (papers, review_queue_entries, guard_failed_pmids). `classify_fetch` already has
-    nz_access and the system prompt bound in (see main()'s closure) -- not re-passed here."""
+    nz_access and the system prompt bound in (see main()'s closure) -- not re-passed here.
+
+    `checkpoint_path`, if given, persists each ClassifyResult as it completes (one JSON object
+    per line, keyed by pmid) and is read first to skip already-classified records. A live run's
+    only metered, billable, failure-prone stage is classify -- harvest/dedupe/rules are free and
+    enrich/select/build are deterministic given the papers -- so this is the one stage worth
+    resuming rather than losing entirely if the process dies partway through (e.g. hitting a
+    billing/credit limit). None (the default, used by every existing call site and test) disables
+    checkpointing entirely -- no behavior change."""
+    done = _load_checkpoint(checkpoint_path)
     papers: list[Paper] = []
     review_queue: list[dict] = []
     guard_failed: list[str] = []
-    for record in records:
-        hints = build_rules_hints(record, scoring_cfg)
-        result = classify_fetch(record, hints)
-        if result.status == "review_queue":
-            review_queue.append({
-                "pmid": record.pmid, "title": record.title, "reason": result.review_reason,
-                "guard_failures": [f.model_dump() for f in result.guard_failures],
-            })
-            if result.review_reason == "guard_failure":
-                guard_failed.append(record.pmid)
-            continue
-        paper = harvested_to_paper(record, result, if_pct)
-        if paper:
-            papers.append(paper)
+    checkpoint_file = checkpoint_path.open("a", encoding="utf-8") if checkpoint_path else None
+    try:
+        for record in records:
+            cached = done.get(record.pmid)
+            if cached is not None:
+                result = cached
+            else:
+                hints = build_rules_hints(record, scoring_cfg)
+                result = classify_fetch(record, hints)
+                if checkpoint_file is not None:
+                    checkpoint_file.write(result.model_dump_json() + "\n")
+                    checkpoint_file.flush()
+            if result.status == "review_queue":
+                review_queue.append({
+                    "pmid": record.pmid, "title": record.title, "reason": result.review_reason,
+                    "guard_failures": [f.model_dump() for f in result.guard_failures],
+                })
+                if result.review_reason == "guard_failure":
+                    guard_failed.append(record.pmid)
+                continue
+            paper = harvested_to_paper(record, result, if_pct)
+            if paper:
+                papers.append(paper)
+    finally:
+        if checkpoint_file is not None:
+            checkpoint_file.close()
     return papers, review_queue, guard_failed
 
 
@@ -170,6 +203,7 @@ def run_pipeline(
     window_key: str, configs: dict, *, harvest_group: HarvestGroupFetch, classify_fetch: ClassifyFetch,
     fetch_openalex: EnrichFetch, fetch_icite: EnrichFetch, as_of: str,
     force: bool = False, site_dir: Path | None = None, window_override: dict | None = None,
+    checkpoint_path: Path | None = None,
 ) -> dict:
     """`classify_fetch` must already have nz_access and the rendered system prompt bound in
     (see main()'s closure) -- run_pipeline itself is prompt-agnostic.
@@ -179,7 +213,11 @@ def run_pipeline(
     a one-off verification script can run the real pipeline over a short, cheap live date range
     before trusting a full `--window current` run. `window_key` still only names the report/output
     file in that case; it is never looked up in `corpus_cfg["banked_years"]`, so pass something
-    that isn't "current" or a real banked year name to avoid confusing provenance."""
+    that isn't "current" or a real banked year name to avoid confusing provenance.
+
+    `checkpoint_path` is forwarded to classify_all (see its docstring) and deleted once this
+    function returns successfully -- a checkpoint only outlives a run that didn't finish, so the
+    next invocation resumes from it; a clean run never leaves a stale cache behind."""
     corpus_cfg, scoring_cfg, site_cfg = configs["corpus"], configs["scoring"], configs["site"]
     window = window_override or resolve_window(window_key, corpus_cfg)
 
@@ -187,7 +225,9 @@ def run_pipeline(
     kept, excluded_log = dedupe_mod.dedupe(harvested, window)
 
     if_pct = journals_mod.if_percentiles(journals_mod.load())
-    papers, review_queue, guard_failed = classify_all(kept, scoring_cfg, if_pct, classify_fetch)
+    papers, review_queue, guard_failed = classify_all(
+        kept, scoring_cfg, if_pct, classify_fetch, checkpoint_path=checkpoint_path,
+    )
 
     streamed = stream_mod.assign_streams(papers, corpus_cfg)
     sjr = enrich_mod.load_sjr_percentiles()
@@ -242,6 +282,8 @@ def run_pipeline(
         "per_stream": stage_reports, "review_queue_size": len(review_queue),
         "written": {k: str(v) for k, v in written.items()},
     }
+    if checkpoint_path is not None:
+        checkpoint_path.unlink(missing_ok=True)
     return report
 
 
@@ -292,12 +334,17 @@ def main(argv: list[str] | None = None) -> None:
             return classify_mod.call_llm_live(system_prompt, user_prompt, api_key=anthropic_key)
         return classify_mod.classify_one(record, hints, configs["nz_access"], call_llm, system_prompt=system_prompt)
 
+    checkpoint_path = RUNS_DIR / "checkpoints" / f"classify-{args.window}-{date.today().isoformat()}.jsonl"
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    if checkpoint_path.exists():
+        print(f"resuming from checkpoint: {checkpoint_path} ({len(checkpoint_path.read_text(encoding='utf-8').splitlines())} records already classified)")
+
     report = run_pipeline(
         args.window, configs,
         harvest_group=harvest_journal_group_live, classify_fetch=classify_fetch,
         fetch_openalex=lambda dois: enrich_mod.fetch_openalex_live(dois, openalex_email, openalex_key),
         fetch_icite=enrich_mod.fetch_icite_live_batched,
-        as_of=date.today().isoformat(), force=args.force,
+        as_of=date.today().isoformat(), force=args.force, checkpoint_path=checkpoint_path,
     )
     if args.force:
         report["force_reason"] = args.reason
