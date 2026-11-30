@@ -147,6 +147,39 @@ def test_run_pipeline_end_to_end_with_fakes(tmp_path):
     assert (tmp_path / "data" / "yir_current.json").exists()
 
 
+def test_run_pipeline_window_override_bypasses_resolve_window(tmp_path):
+    """`window_override` lets a one-off verification script run the real pipeline over an
+    explicit date range without going through "current"/banked-year resolution -- the window_key
+    used here ("smoke-test-window") isn't "current" and isn't in corpus.yaml's banked_years, so
+    resolve_window would raise SystemExit on it if the override weren't bypassing that call."""
+    pmids = set(_manifest_pmids())
+    all_records = {r.pmid: r for r in harvest_from_dir(RAW_XML)}
+    fixture_records = [all_records[p] for p in pmids]
+
+    def fake_harvest_group(_tas, _route, _window):
+        return fixture_records
+
+    def fake_classify_fetch(record, _hints):
+        return ClassifyResult(status="unvetted", pmid=record.pmid, output=_fake_classify_output(), proposed_by="test-model")
+
+    def fake_openalex(_dois):
+        return json.loads((ENRICH_FIXTURES / "openalex_response.json").read_text(encoding="utf-8"))
+
+    def fake_icite(_pmids):
+        return json.loads((ENRICH_FIXTURES / "icite_response.json").read_text(encoding="utf-8"))
+
+    configs = {"corpus": CORPUS, "scoring": SCORING, "site": SITE_CFG, "vocab": {}, "nz_access": {}}
+    report = cli.run_pipeline(
+        "smoke-test-window", configs, harvest_group=fake_harvest_group, classify_fetch=fake_classify_fetch,
+        fetch_openalex=fake_openalex, fetch_icite=fake_icite, as_of="2026-11-26", site_dir=tmp_path,
+        window_override={"from": "2026-11-01", "to": "2026-11-07"},
+    )
+
+    assert report["window"] == "smoke-test-window"
+    assert report["counts"]["harvested"] == 12
+    assert (tmp_path / "data" / "yir_smoke-test-window.json").exists()
+
+
 def test_run_pipeline_respects_banked_year_immutability(tmp_path):
     pmids = set(_manifest_pmids())
     all_records = {r.pmid: r for r in harvest_from_dir(RAW_XML)}
