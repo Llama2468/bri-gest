@@ -100,6 +100,7 @@ class Paper(Strict):
     status: Literal["unvetted", "vetted", "rejected"] = "unvetted"
     atlas_nodes: list[str] = []
     review_note: str | None = None
+    retracted: bool = False  # scripts/check_retractions.py (YIR_SPEC §7a) -- the only field it is ever allowed to set on a banked year
     # legacy pilot fields kept for provenance until the LLM backfill replaces them
     legacy_relevance: Literal[1, 2, 3] | None = None
 
