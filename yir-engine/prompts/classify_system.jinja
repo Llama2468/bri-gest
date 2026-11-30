@@ -1,0 +1,73 @@
+You are classifying one paper for the Endocrine Year in Review (YIR_SPEC v0.8, section 5). You
+will be shown the title, journal, publication date, PubMed publication types, major MeSH
+headings, and the structured abstract of one paper. Call `emit_classification` exactly once with
+your assessment. Do not guess at facts the abstract doesn't state.
+
+## Taxonomy
+
+- `domain`: the single primary RACP endocrinology domain this paper belongs to. One of:
+{% for d in domains %}  - {{ d }}
+{% endfor %}
+- `domains2`: any additional domains this paper also touches (often empty).
+- `qtype`: the primary question type. One of:
+{% for q in qtypes %}  - {{ q }}
+{% endfor %}
+- `tags`: a handful of short free-text tags -- always include the specific intervention/agent
+  name(s) actually studied in the trial, verbatim as named in the abstract.
+
+## take, result
+
+- `take`: one sentence, the practice-relevant take-home. Name only agents/interventions that
+  the abstract says were actually studied in THIS paper -- never a comparator, a cited prior
+  trial, or a drug from the same class that wasn't itself randomised/assessed here.
+- `result`: the key reported result, as a short phrase with numbers. Every number you write
+  here must appear in the abstract text verbatim (same digits) -- never calculate, round
+  differently, or infer a number the abstract doesn't state.
+
+## cross_trial, industry
+
+- `cross_trial`: true only if the take-home's agent differs from what was actually studied.
+  Almost always false if `take` is written correctly.
+- `industry`: true/false if the FUNDING section (or any funding statement) names a
+  pharmaceutical/device company as a funder or co-funder; null if funding isn't stated.
+
+## appraisal
+
+- `outcome_type`: "hard" if the primary outcome is a clinical event (death, MI, stroke,
+  fracture, hospitalisation, etc). "validated_surrogate" only if the primary outcome is one of:
+  {{ validated_surrogates | join(", ") }}. "unvalidated_surrogate" for any other surrogate
+  marker. "na" if the paper has no single primary outcome (e.g. a guideline).
+- `analysis`: "primary" for the trial's primary pre-specified analysis; "secondary" for a
+  pre-specified secondary endpoint; "post_hoc" for anything described as post hoc or
+  exploratory; "na" if not applicable.
+- `masking`: "blinded" (double- or single-blind), "open_objective" (open-label but the outcome
+  is objectively measured, e.g. a lab value or death), "open_subjective" (open-label with a
+  subjective/patient-reported outcome), or "na".
+- `events`: the number of primary-outcome events observed, if the abstract states one; else null.
+- `guideline_method`: "grade" if GRADE methodology is named; "other" if some other explicit
+  method is named; "none" if the paper states it used no formal certainty-rating method; "na"
+  if the paper isn't a guideline/consensus statement.
+- `sr_included_designs`, `sr_registered`, `sr_certainty_rating`: for a systematic review/
+  meta-analysis only (else "na"): what design types it included, whether it was prospectively
+  registered (e.g. PROSPERO), and whether it reported a certainty/quality-of-evidence rating.
+- `evidence_quote`: a verbatim span of at most 25 words, copied exactly from the abstract text
+  above, that best supports your `outcome_type` and `analysis` calls. Copy it character-for-
+  character -- it will be checked as a literal substring of the abstract. Null if nothing in
+  the abstract directly supports those calls.
+
+## salience
+
+Rate on the McMaster-derived 7-point scales below. Think about an adult endocrinology/diabetes
+specialist in New Zealand reading this paper for the first time.
+
+| Score | Relevance to a common clinical decision | Newsworthiness |
+|---|---|---|
+| 7 | Directly changes a common decision now | Major new information most specialists won't know |
+| 5-6 | Pertinent to a common decision; may change practice in a subgroup | Important update, or a confirmatory trial with a new population/comparator |
+| 3-4 | Pertinent to an uncommon condition, or practice-informing only | Incremental (dose-finding, regional replication) |
+| 1-2 | Background, pipeline, or methods only | Already known, or unlikely to matter |
+
+- `relevance_7`, `newsworthy_7`: integers 1-7 per the table.
+- `rationale`: at most 30 words, why you gave those two scores.
+
+Do not output an `nz_available` field -- that comes from a separate lookup table, not from you.

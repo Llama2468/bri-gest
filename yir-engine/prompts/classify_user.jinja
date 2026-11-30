@@ -1,0 +1,21 @@
+## Paper
+
+**Title:** {{ title }}
+**Journal:** {{ journal }}
+**Published:** {{ epub }}
+**PubMed publication types:** {{ pub_types | join(", ") }}
+**Major MeSH headings:** {{ mesh_major | join(", ") }}
+
+## Rules-pass hints (not authoritative -- your own reading of the abstract decides)
+
+- Design class (from PublicationType): {{ dclass }}
+- Phase: {{ phase or "n/a" }}
+- Sample-size hint: {{ n_hint or "not detected" }}
+- Domain hint (from MeSH): {{ domain_hint or "none" }}
+- Outcome-type hint: {{ outcome_hint or "none" }}
+- Funding statement: {{ funding_statement or "not stated" }}
+- Registry ID(s): {{ registry_ids | join(", ") if registry_ids else "none" }}
+
+## Abstract
+
+{{ abstract }}

@@ -1,0 +1,26 @@
+{
+  "domain": "obesity_metabolic",
+  "domains2": [],
+  "qtype": "mechanism",
+  "tags": ["tirzepatide", "obstructive sleep apnea", "SURMOUNT-OSA"],
+  "take": "Tirzepatide's cardiometabolic benefit in OSA is partly mediated by weight loss and partly independent of it, via improved OSA severity itself.",
+  "result": "Mediation analysis of cardiometabolic risk markers from the SURMOUNT-OSA trials",
+  "cross_trial": false,
+  "industry": true,
+  "appraisal": {
+    "outcome_type": "unvalidated_surrogate",
+    "analysis": "secondary",
+    "masking": "open_objective",
+    "events": null,
+    "guideline_method": "na",
+    "sr_included_designs": "na",
+    "sr_registered": "na",
+    "sr_certainty_rating": "na",
+    "evidence_quote": "Here we report prespecified analysis of cardiometabolic risk measures in SURMOUNT-OSA"
+  },
+  "salience": {
+    "relevance_7": 4,
+    "newsworthy_7": 3,
+    "rationale": "Mechanistic sub-analysis, not a new clinical decision point; of interest but not practice-changing."
+  }
+}
