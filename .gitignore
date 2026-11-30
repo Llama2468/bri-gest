@@ -6,5 +6,7 @@ node_modules/
 # yir-engine
 yir-engine/.env
 yir-engine/data/raw/
+yir-engine/.venv/
+yir-engine/src/*.egg-info/
 __pycache__/
 .pytest_cache/
