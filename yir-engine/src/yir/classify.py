@@ -230,6 +230,26 @@ def classify_one(
                            proposed_by=model_id)
 
 
+_STRICT_UNSUPPORTED_KEYS = {
+    "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+    "minLength", "maxLength", "minItems", "maxItems",
+}
+
+
+def _strip_unsupported_strict_keys(schema: dict) -> dict:
+    """Anthropic strict tool use rejects numeric/string-length JSON Schema constraints (YIR_SPEC
+    classify.py note: pydantic's `ge`/`le`/`max_length` on ClassifySalience generate `minimum`/
+    `maximum`/`maxLength`). Pydantic still enforces those at `ClassifyOutput.model_validate` time
+    regardless of what we send on the wire, so stripping them here loses no real validation."""
+    if isinstance(schema, dict):
+        return {
+            k: _strip_unsupported_strict_keys(v) for k, v in schema.items() if k not in _STRICT_UNSUPPORTED_KEYS
+        }
+    if isinstance(schema, list):
+        return [_strip_unsupported_strict_keys(v) for v in schema]
+    return schema
+
+
 def call_llm_live(system_prompt: str, user_prompt: str, *, api_key: str, model_id: str = MODEL_ID) -> tuple[dict, dict]:
     """Live Anthropic call. Used only by the CLI (step 7) -- never exercised in tests."""
     import anthropic
@@ -238,7 +258,8 @@ def call_llm_live(system_prompt: str, user_prompt: str, *, api_key: str, model_i
     tool = {
         "name": "emit_classification",
         "description": "Emit the paper's taxonomy, take-home, appraisal and salience assessment.",
-        "input_schema": ClassifyOutput.model_json_schema(),
+        "input_schema": _strip_unsupported_strict_keys(ClassifyOutput.model_json_schema()),
+        "strict": True,
     }
     response = client.messages.create(
         model=model_id, max_tokens=2000, system=system_prompt,
