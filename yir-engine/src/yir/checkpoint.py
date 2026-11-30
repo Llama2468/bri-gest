@@ -38,7 +38,12 @@ def build() -> dict:
         r.update({k: by[r["pmid"]][k] for k in ("rank", "rank_lo", "rank_hi", "p_topN")})
     rows.sort(key=lambda r: r["rank"])
     return {"scoring_version": cfg["scoring_version"], "as_of": fill["as_of"],
-            "journal_prior_source": cfg["attention"]["journal_prior_source"],
+            # Hardcoded, not read from config/scoring.yaml: this checkpoint always computes J
+            # via journals.if_percentiles() directly (see the loop above), regardless of what
+            # the shared `attention.journal_prior_source` string says elsewhere in the pipeline
+            # (enrich.py started preferring SJR in step 5) -- the frozen step-2 checkpoint
+            # should describe what it actually did, not drift when that string changes.
+            "journal_prior_source": "if_percentile_within_brigest",
             "rows": rows, "sensitivity": {k: v for k, v in sens.items() if k != "per_paper"}}
 
 

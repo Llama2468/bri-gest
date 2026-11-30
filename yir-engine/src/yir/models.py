@@ -89,8 +89,10 @@ class Paper(Strict):
     industry: bool | None = None
     co_published: str | None = None
     oa_status: str | None = None
+    license: str | None = None
     stream: Literal["diabetes_metabolism", "endocrinology"] | None = None
     month: str | None = None
+    abstract: dict | None = None  # {sections: [{label, text}], copyright, source, fetched_at} -- build.py licence-gates it (YIR_SPEC §7a)
     appraisal: Appraisal | None = None
     salience: Salience | None = None
     attention: Attention = Attention()

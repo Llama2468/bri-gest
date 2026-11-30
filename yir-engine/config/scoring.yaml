@@ -31,7 +31,7 @@ salience:
 
 attention:
   lambda_half_months: 12      # λ = m / (m + 12)
-  journal_prior_source: if_percentile_within_brigest   # interim; target: sjr_category_percentile (config/journals_sjr.csv)
+  journal_prior_source: sjr_category_percentile   # config/journals_sjr.csv, per-journal; falls back to if_percentile_within_brigest for any journal outside that table (enrich.journal_prior)
 
 composite:
   weights: {C: 1.0, S: 1.5, A: 0.5}

@@ -135,11 +135,11 @@ def percentile_rank(values: dict[str, float]) -> dict[str, float]:
 # -- Journal prior J: SJR once populated, else the existing IF-percentile fallback -----------
 
 def load_sjr_percentiles(path: Path = SJR_CSV) -> dict[str, float]:
-    """Empty dict until config/journals_sjr.csv is populated with real SCImago data. It's still
-    header-only as of step 5: scimagojr.com blocks programmatic access (Cloudflare 403 on both
-    curl and an authenticated fetch tool), and journal-rank numbers that affect scoring aren't
-    something to fabricate -- this needs either a manually exported CSV or a different
-    accessible source, by hand (YIR_SPEC §14 decisions)."""
+    """31 of the 32 Bri-gest journals, derived from a real SCImago 2025 Medicine export via
+    scripts/build_journals_sjr.py (YIR_SPEC §14: scimagojr.com blocks programmatic access, so
+    this was a manual export, not fetched by code). "Endocrinology" (the journal) has no entry
+    -- it isn't classified under Medicine in SCImago -- and correctly falls back to the
+    IF-percentile method in journal_prior() below. Returns {} if the file is ever missing."""
     if not path.exists():
         return {}
     with path.open(encoding="utf-8", newline="") as fh:
