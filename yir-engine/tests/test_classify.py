@@ -104,6 +104,45 @@ def test_guard_evidence_quote_fails_for_paraphrase():
     assert not classify.guard_evidence_quote_verbatim(output.appraisal.evidence_quote, classify.abstract_text_of(rec))
 
 
+def test_guard_evidence_quote_normalises_invisible_unicode_spacing():
+    """Real bug this guards against (live run, 2026-11-30): journal typesetting uses invisible
+    Unicode spacing (thin space U+2009, narrow no-break space U+202F, non-breaking space U+00A0)
+    around numbers/units that the LLM reasonably renders as a plain ASCII space when quoting."""
+    abstract = "Weight loss was -1.98 kg (RR = 1.49) with n = 51 participants."
+    assert classify.guard_evidence_quote_verbatim("-1.98 kg (RR = 1.49) with n = 51 participants.", abstract)
+
+
+def test_guard_evidence_quote_tolerates_short_trailing_corruption():
+    """Real bug this guards against (live run, 2026-11-30): a strict-mode decoding artifact
+    occasionally appends a short garbled fragment after an otherwise-correct verbatim quote
+    (observed: ".co.nz.co.nz", "', 'events': None"). A short trailing suffix is tolerated;
+    the underlying quote must still genuinely be verbatim up to that point."""
+    abstract = "Secondary outcomes included changes in brain MRI characteristics. Further results follow."
+    quote_with_garbage = "Secondary outcomes included changes in brain MRI characteristics.ates.co.nz.co.nz"
+    assert classify.guard_evidence_quote_verbatim(quote_with_garbage, abstract)
+
+
+def test_guard_evidence_quote_rejects_long_degenerate_corruption():
+    """The trailing-corruption tolerance is bounded -- a long/degenerate repeated-phrase loop
+    (observed live: a ~60-char repeat appended after a 67-char correct quote) still fails, since
+    it isn't a short artifact on an otherwise-verbatim quote."""
+    abstract = "The certainty of evidence was assessed using the GRADE approach. Other findings follow."
+    quote_with_loop = (
+        "The certainty of evidence was assessed using the GRADE approach."
+        "ted using the GRADE approach.ed using the GRADE approach."
+    )
+    assert not classify.guard_evidence_quote_verbatim(quote_with_loop, abstract)
+
+
+def test_guard_evidence_quote_still_rejects_genuine_fabrication():
+    """A quote that isn't verbatim anywhere near its end (not a short-trailing-artifact shape)
+    still fails -- the tolerance doesn't generally loosen the verbatim requirement."""
+    abstract = "The study found no significant difference between groups."
+    assert not classify.guard_evidence_quote_verbatim(
+        "The study found a dramatic and highly significant difference between groups.", abstract
+    )
+
+
 def test_guard_evidence_quote_passes_when_none():
     assert classify.guard_evidence_quote_verbatim(None, "anything") is True
 

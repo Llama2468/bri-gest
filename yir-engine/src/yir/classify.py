@@ -154,9 +154,50 @@ def guard_numbers_in_result(result: str, abstract_text: str) -> list[str]:
     return [n for n in re.findall(r"\d+(?:\.\d+)?", result_n) if n not in abstract_n]
 
 
+_INVISIBLE_SPACE_RE = re.compile(r"[\s\xa0\u2000-\u200b\u202f\u2060\ufeff]+")
+
+# Live run finding (2026-11-30): this field's outputs occasionally carry a short garbled/
+# repeated fragment appended after an otherwise-correct verbatim quote (observed: 2-25 char
+# artifacts like ".co.nz.co.nz", "', 'events': None" -- a strict-mode constrained-decoding
+# boundary quirk on this nullable free-text field, confirmed stochastic across re-runs with no
+# code change). Tolerating a SHORT trailing suffix catches this specific pattern without
+# accepting a quote that's mostly fabricated: a genuinely long/degenerate corruption (observed:
+# a ~60-char repeated-phrase loop) still fails because it exceeds _MAX_TRAILING_TRIM or eats too
+# much of the quote's own length.
+_MAX_TRAILING_TRIM = 40
+_MIN_KEPT_RATIO = 0.6
+_MIN_KEPT_LEN = 20
+
+
+def _normalise_invisible_spaces(text: str) -> str:
+    """Journal typesetting commonly inserts invisible Unicode spacing around numbers/units/
+    punctuation (observed: U+2009 thin space in "-1.98 kg", U+202F narrow no-break space in
+    "n = 51", U+00A0 non-breaking space in "RR = 1.49") that the LLM (reasonably)
+    renders as a plain ASCII space when quoting. Collapsing all of these (and any run of ordinary
+    whitespace) to a single space before comparison is a pure correctness fix, not a loosening --
+    it recognises an actually-correct quote that only differs by invisible typography. Same
+    pattern as _normalise_decimal_point, applied to both sides of the comparison."""
+    return _INVISIBLE_SPACE_RE.sub(" ", text)
+
+
 def guard_evidence_quote_verbatim(evidence_quote: str | None, abstract_text: str) -> bool:
-    """Guard 2: evidence_quote must be a verbatim substring of the abstract. True = guard passes."""
-    return evidence_quote is None or evidence_quote in abstract_text
+    """Guard 2: evidence_quote must be a verbatim substring of the abstract, after normalising
+    invisible Unicode spacing and tolerating a short trailing corruption artifact (see
+    _normalise_invisible_spaces and _MAX_TRAILING_TRIM above). True = guard passes."""
+    if evidence_quote is None:
+        return True
+    quote_n = _normalise_invisible_spaces(evidence_quote)
+    abstract_n = _normalise_invisible_spaces(abstract_text)
+    if quote_n in abstract_n:
+        return True
+    max_trim = min(_MAX_TRAILING_TRIM, len(quote_n))
+    for trim in range(1, max_trim + 1):
+        kept = len(quote_n) - trim
+        if kept < _MIN_KEPT_LEN or kept < len(quote_n) * _MIN_KEPT_RATIO:
+            break
+        if quote_n[:kept] in abstract_n:
+            return True
+    return False
 
 
 def force_post_hoc(analysis: str, haystack: str) -> str:
