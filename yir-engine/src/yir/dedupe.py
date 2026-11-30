@@ -50,6 +50,10 @@ def _journal_priority(groups: list[dict]) -> dict[str, int]:
     return priority
 
 
+def _journal_route(groups: list[dict]) -> dict[str, str]:
+    return {j["ta"]: group["route"] for group in groups for j in group["journals"]}
+
+
 def _pick_co_publication_survivor(records: list[Harvested], priority: dict[str, int]) -> Harvested:
     """Heuristic pending editorial sign-off: keep the highest-priority-journal version, earliest
     epub as tie-break. The pilot's three co-publication calls (e.g. "kept Diabetes Care version")
@@ -58,41 +62,59 @@ def _pick_co_publication_survivor(records: list[Harvested], priority: dict[str, 
     return min(records, key=lambda r: (priority.get(r.journal_ta, 10_000), r.epub or "9999-99-99", r.pmid))
 
 
-def dedupe(records: list[Harvested], journal_groups: list[dict] | None = None) -> tuple[list[Harvested], list[Excluded]]:
+def dedupe(
+    records: list[Harvested], window: dict, journal_groups: list[dict] | None = None,
+) -> tuple[list[Harvested], list[Excluded]]:
+    """`window` is the corpus.yaml window being harvested (e.g. the current rolling window or a
+    banked calendar year, §1b) -- needed to decide whether a design-ineligible record could
+    even have matched the live esearch's recency-bound title/abstract fallback (§2)."""
     groups = journal_groups if journal_groups is not None else journals_mod.load()
     priority = _journal_priority(groups)
+    routes = _journal_route(groups)
 
     excluded: list[Excluded] = []
-    survivors: list[Harvested] = []
 
-    for rec in records:
-        pt_reason = rules.excluded_pt_reason(rec.pub_types)
-        if pt_reason:
-            excluded.append(Excluded(rec.pmid, rec.title, rec.journal_ta, pt_reason,
-                                      f"PublicationType: {', '.join(rec.pub_types)}"))
-            continue
-        if rules.is_mendelian_randomisation(rec):
-            excluded.append(Excluded(rec.pmid, rec.title, rec.journal_ta, "mr_not_rct",
-                                      "Mendelian-randomisation study matched by title/abstract/MeSH; "
-                                      "no genuine RCT publication type (YIR_SPEC lesson 9)"))
-            continue
-        survivors.append(rec)
-
-    # Co-publication: group remaining records by normalised title (pilot lesson 2).
+    # Co-publication first, across ALL records, before any design/pt/domain filtering. Society
+    # consensus reports are sometimes co-published with incomplete PublicationType tags on the
+    # duplicate copy (observed directly: two of three pilot duplicates lack the "Consensus
+    # Statement" tag their survivor has) -- running dedup first means a duplicate is always
+    # labelled `co_publication`, never misreported as e.g. `design_ineligible` depending on
+    # which twin got the weaker metadata.
     by_title: dict[str, list[Harvested]] = {}
-    for rec in survivors:
+    for rec in records:
         by_title.setdefault(_normalise_title(rec.title), []).append(rec)
 
-    excluded_pmids: set[str] = set()
+    co_pub_excluded_pmids: set[str] = set()
     for group in by_title.values():
         if len(group) < 2:
             continue
         survivor = _pick_co_publication_survivor(group, priority)
         for rec in group:
             if rec.pmid != survivor.pmid:
-                excluded_pmids.add(rec.pmid)
+                co_pub_excluded_pmids.add(rec.pmid)
                 excluded.append(Excluded(rec.pmid, rec.title, rec.journal_ta, "co_publication",
                                           f"Same title as kept PMID {survivor.pmid} ({survivor.journal_ta})"))
 
-    kept = [r for r in survivors if r.pmid not in excluded_pmids]
+    kept: list[Harvested] = []
+    for rec in records:
+        if rec.pmid in co_pub_excluded_pmids:
+            continue
+        pt_reason = rules.excluded_pt_reason(rec.pub_types)
+        if pt_reason:
+            excluded.append(Excluded(rec.pmid, rec.title, rec.journal_ta, pt_reason,
+                                      f"PublicationType: {', '.join(rec.pub_types)}"))
+            continue
+        design_reason = rules.design_exclusion_reason(rec, window)
+        if design_reason:
+            excluded.append(Excluded(rec.pmid, rec.title, rec.journal_ta, design_reason,
+                                      f"PublicationType: {', '.join(rec.pub_types) or '(none)'}"))
+            continue
+        route = routes.get(rec.journal_ta)
+        if route and not rules.domain_eligible(rec.mesh, route):
+            major = ", ".join(m.term for m in rec.mesh if m.major) or "(none)"
+            excluded.append(Excluded(rec.pmid, rec.title, rec.journal_ta, "off_domain",
+                                      f"route={route}; major MeSH topics: {major}"))
+            continue
+        kept.append(rec)
+
     return kept, excluded

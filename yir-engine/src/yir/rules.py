@@ -1,19 +1,27 @@
 """Rules pass: design class, phase, registry IDs, funding, and non-binding hints (YIR_SPEC §3, §6a.1).
 
-Everything here is deterministic and code-reviewable, not an LLM call. Two things this module
-deliberately does NOT do:
+Everything here is deterministic and code-reviewable, not an LLM call. Three things this
+module deliberately does NOT do:
 
 - Classify design from the title. The pilot mis-flagged retrospective cohorts as guidelines
   because their titles happened to contain the word "guideline" -- `classify_design` only ever
   looks at the structured `PublicationType` list for exactly this reason.
+- Treat a bare phase tag as a randomised trial. "Clinical Trial, Phase II" with no
+  `Randomized Controlled Trial` tag is a non-randomised early-phase study -- outside the
+  pilot's design scope, not an rct_p2.
 - Commit to a MeSH -> domain mapping as ground truth. `domain_hint` is a narrow, explicitly
   non-authoritative prior (only fires on an unambiguous 1:1 textual match); `domain` itself is
   an LLM output confirmed by a human (classify.py, step 4, YIR_SPEC §5).
+
+Publication-type and MeSH-major vocabulary lives in `yir.taxonomy`, shared with harvest.py's
+esearch query construction so the two can't silently diverge.
 """
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 
+from yir import taxonomy
 from yir.harvest import AbstractSection, Harvested, MeshTerm
 from yir.models import DClass, Domain
 
@@ -26,19 +34,11 @@ _REGISTRY_PATTERNS = [
     re.compile(r"\bACTRN\d{14}\b"),
 ]
 
-_MR_TEXT_RE = re.compile(r"mendelian randomi[sz]ation", re.IGNORECASE)
-_MR_MESH_TERM = "Mendelian Randomization Analysis"
-
-_SR_MA_TYPES = {"Meta-Analysis", "Systematic Review"}
-_GUIDELINE_TYPES = {"Guideline", "Practice Guideline"}
-_RCT_TYPES = {"Randomized Controlled Trial", "Clinical Trial, Phase III", "Clinical Trial, Phase IV",
-              "Pragmatic Clinical Trial", "Equivalence Trial", "Clinical Trial"}
-_RCT_P2_TYPES = {"Clinical Trial, Phase II", "Clinical Trial, Phase I"}
-_EXCLUDED_PT = {  # pub types that are never a review-worthy primary report (dedupe.py)
-    "Erratum": "erratum", "Published Erratum": "erratum",
-    "Comment": "comment", "Editorial": "editorial", "Letter": "letter", "News": "news",
-    "Retraction of Publication": "retraction_notice", "Retracted Publication": "retracted",
-}
+_MR_TEXT_RE = re.compile(taxonomy.MR_TEXT_PATTERN, re.IGNORECASE)
+_GUIDELINE_WORD_RE = re.compile(r"\bguideline", re.IGNORECASE)
+_FALLBACK_TERM_RE = re.compile(
+    "|".join(re.escape(t.strip('"')) for t in taxonomy.DESIGN_FALLBACK_TIAB_TERMS), re.IGNORECASE,
+)
 
 # Non-authoritative. Only an unambiguous 1:1 textual match fires; conflicting or absent matches
 # return None rather than guess. Confirmed by classify.py (step 4), never trusted on its own.
@@ -63,18 +63,19 @@ _PHASE_RE = re.compile(r"Clinical Trial, Phase (I{1,3}V?|IV)")
 _ROMAN = {"I": "1", "II": "2", "III": "3", "IV": "4"}
 
 
+def _haystack(record: Harvested) -> str:
+    return record.title + " " + " ".join(s.text for s in record.abstract_sections)
+
+
 def classify_design(pub_types: list[str]) -> DClass:
-    """dclass from PublicationType only -- never from the title (pilot lesson: "guideline" in
-    cohort titles false-positived a retrospective cohort as a guideline)."""
+    """dclass from PublicationType only -- never from the title."""
     types = set(pub_types)
-    if types & _GUIDELINE_TYPES:
+    if types & taxonomy.GUIDELINE_PT:
         return "guideline"
-    if types & _SR_MA_TYPES:
+    if types & taxonomy.SR_MA_PT:
         return "sr_ma"
-    if types & _RCT_TYPES:
-        return "rct"
-    if types & _RCT_P2_TYPES:
-        return "rct_p2"
+    if types & taxonomy.RANDOMIZED_PT:
+        return "rct_p2" if "Clinical Trial, Phase II" in types and "Clinical Trial, Phase III" not in types else "rct"
     return "secondary"
 
 
@@ -86,27 +87,71 @@ def extract_phase(pub_types: list[str]) -> str | None:
     return None
 
 
+def is_eligible_design_pt(pub_types: list[str]) -> bool:
+    """True if PublicationType alone establishes this as an in-scope design (randomised trial,
+    SR/MA, or guideline) -- the esearch [pt] half of the design filter (YIR_SPEC §2)."""
+    return bool(set(pub_types) & taxonomy.ELIGIBLE_PT)
+
+
 def excluded_pt_reason(pub_types: list[str]) -> str | None:
     """rule_id for dedupe.py if this record's publication type makes it a non-primary-report
     (erratum/comment/editorial/letter/retraction), else None."""
     for pt in pub_types:
-        if pt in _EXCLUDED_PT:
-            return _EXCLUDED_PT[pt]
+        if pt in taxonomy.EXCLUDED_PT:
+            return taxonomy.EXCLUDED_PT[pt]
     return None
+
+
+def matches_design_fallback_text(record: Harvested, window: dict) -> bool:
+    """Would the live esearch's recency-bound title/abstract fallback have fetched this record
+    at all (YIR_SPEC §2, "pt lag")? True only if a fallback term appears AND the record falls
+    within the trailing `DESIGN_FALLBACK_RECENT_DAYS` of the window -- outside that, an
+    ineligible-by-pt record simply wouldn't be fetched, no text judgement needed."""
+    if not record.epub:
+        return False
+    cutoff = date.fromisoformat(window["to"])
+    recent_from = cutoff - timedelta(days=taxonomy.DESIGN_FALLBACK_RECENT_DAYS)
+    if not (recent_from <= date.fromisoformat(record.epub) <= cutoff):
+        return False
+    return bool(_FALLBACK_TERM_RE.search(_haystack(record)))
 
 
 def is_mendelian_randomisation(record: Harvested) -> bool:
     """Lesson 9: the `randomized[tiab]` design fallback pulls in Mendelian randomisation
-    studies. We can't replay the original esearch query against a recorded/cached record, so
-    this operationalises "the design match came only from the fallback" as: it reads like a
-    trial (title/abstract mentions "Mendelian randomi[sz]ation", or the MeSH descriptor is
-    present) but carries no genuine RCT publication type. rule_id = mr_not_rct."""
-    if set(record.pub_types) & (_RCT_TYPES | _RCT_P2_TYPES):
+    studies. Operationalised as: reads like a trial (title/abstract mentions "Mendelian
+    randomi[sz]ation", or the MeSH descriptor is present) but carries no genuine eligible
+    publication type. rule_id = mr_not_rct."""
+    if is_eligible_design_pt(record.pub_types):
         return False
-    if any(m.term == _MR_MESH_TERM for m in record.mesh):
+    if any(m.term == taxonomy.MR_MESH_TERM for m in record.mesh):
         return True
-    haystack = record.title + " " + " ".join(s.text for s in record.abstract_sections)
-    return bool(_MR_TEXT_RE.search(haystack))
+    return bool(_MR_TEXT_RE.search(_haystack(record)))
+
+
+def is_guideline_title_false_positive(record: Harvested) -> bool:
+    """Lessons 5-6 (§8, short names "guideline commentaries" / "'guideline' in cohort titles"):
+    a commentary on a guideline, or a cohort/review whose title merely contains the word
+    "guideline", can pass the title/abstract fallback without being a genuine Guideline/Practice
+    Guideline record. rule_id = guideline_title_fp."""
+    if is_eligible_design_pt(record.pub_types):
+        return False
+    return bool(_GUIDELINE_WORD_RE.search(_haystack(record)))
+
+
+def design_exclusion_reason(record: Harvested, window: dict) -> str | None:
+    """None if in-scope; else the rule_id dedupe.py should exclude with (YIR_SPEC §2, §8)."""
+    pts = set(record.pub_types)
+    if is_eligible_design_pt(pts):
+        return None
+    if pts & taxonomy.PHASE_TAGS:
+        return "nonrandomized_trial"
+    if not matches_design_fallback_text(record, window):
+        return "design_ineligible"
+    if is_mendelian_randomisation(record):
+        return "mr_not_rct"
+    if is_guideline_title_false_positive(record):
+        return "guideline_title_fp"
+    return None  # fallback-matched within the recent window; not a known false-positive class -- deferred to classify.py
 
 
 def registry_ids(record: Harvested) -> list[str]:
@@ -114,7 +159,7 @@ def registry_ids(record: Harvested) -> list[str]:
     not every registered trial gets a DataBankList entry (e.g. ATTAIN-J/NCT05931380 in the pilot
     set has its NCT number only in free text)."""
     found = set(record.registry_ids_databank)
-    haystack = record.title + " " + " ".join(s.text for s in record.abstract_sections)
+    haystack = _haystack(record)
     for pattern in _REGISTRY_PATTERNS:
         found.update(m.group(0).upper() for m in pattern.finditer(haystack))
     return sorted(found)
@@ -122,6 +167,30 @@ def registry_ids(record: Harvested) -> list[str]:
 
 def mesh_major(mesh: list[MeshTerm]) -> list[dict]:
     return [{"ui": m.ui, "term": m.term} for m in mesh if m.major]
+
+
+def _mesh_major_satisfies(major_term: str, required_term: str) -> bool:
+    """Approximates PubMed's [majr] tree explosion (e.g. "Diabetes Mellitus"[majr] also
+    matches a record whose major topic is the narrower "Diabetes Mellitus, Type 2") without a
+    full MeSH tree: an exact match, or `major_term` being a comma-qualified child of
+    `required_term` (covers the Type 1/Type 2/etc. pattern, which is most of what's observed in
+    practice). Terms that aren't textually related to their parent (e.g. "Diabetes, Gestational"
+    under Diabetes Mellitus) are listed explicitly in DOMAIN_MAJR_TERMS instead."""
+    return major_term == required_term or major_term.startswith(required_term + ", ")
+
+
+def domain_eligible(mesh: list[MeshTerm], route: str) -> bool:
+    """Does a MAJOR MeSH topic satisfy this journal-group route's domain filter (YIR_SPEC §2)?
+    Always True for `all_designs` routes (the journal is already specialty-specific). A known,
+    accepted residual: a record whose major topic genuinely is e.g. "Diabetes Mellitus, Type 2"
+    passes even when the paper itself isn't actually about diabetes care (e.g. a cardiology
+    device trial run in a diabetic subgroup) -- MeSH tags the population studied, not always the
+    paper's actual focus. classify.py/the triage review (§6.5), not this filter, resolves that."""
+    required = taxonomy.DOMAIN_MAJR_TERMS.get(route)
+    if not required:
+        return True
+    majors = {m.term for m in mesh if m.major}
+    return any(_mesh_major_satisfies(major, req) for major in majors for req in required)
 
 
 def domain_hint(mesh: list[MeshTerm]) -> Domain | None:

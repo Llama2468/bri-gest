@@ -10,17 +10,21 @@ carries what is parsable straight from the XML.
 """
 from __future__ import annotations
 
+import json
 import time
 import urllib.parse
 import urllib.request
+from datetime import date, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
 
 from pydantic import Field
 
+from yir import taxonomy
 from yir.models import Strict
 
 EFETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+ESEARCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 
 _MONTHS = {
     "Jan": "1", "Feb": "2", "Mar": "3", "Apr": "4", "May": "5", "Jun": "6",
@@ -162,3 +166,43 @@ def fetch_live(pmids: list[str], email: str, api_key: str | None = None) -> list
             out.extend(parse_xml_bytes(resp.read()))
         time.sleep(delay)
     return out
+
+
+def build_esearch_term(journal_tas: list[str], route: str, window: dict) -> str:
+    """The esearch `term` for one Bri-gest journal-group route (YIR_SPEC §2): journal list AND
+    [edat] window AND design filter (eligible [pt] OR a recency-bound title/abstract fallback
+    for pt-indexing lag) AND, for majr-filtered routes, the domain filter.
+
+    PubMed has no operator precedence; it evaluates strictly left to right, so every OR-union
+    here is parenthesised before the surrounding AND (bri-gest root CLAUDE.md) -- re-check this
+    any time the clause structure changes.
+
+    This is a clinical/scientific decision (the term lists live in `yir.taxonomy`), not a
+    routine code edit -- review before a live run depends on it.
+    """
+    journal_clause = "(" + " OR ".join(f'"{ta}"[ta]' for ta in journal_tas) + ")"
+    date_clause = f'("{window["from"]}"[edat] : "{window["to"]}"[edat])'
+
+    pt_clause = " OR ".join(f'"{pt}"[pt]' for pt in sorted(taxonomy.ELIGIBLE_PT))
+    fallback_terms = " OR ".join(taxonomy.DESIGN_FALLBACK_TIAB_TERMS)
+    recent_from = (date.fromisoformat(window["to"]) - timedelta(days=taxonomy.DESIGN_FALLBACK_RECENT_DAYS)).isoformat()
+    fallback_clause = f'(({fallback_terms}) AND ("{recent_from}"[edat] : "{window["to"]}"[edat]))'
+    design_clause = f"(({pt_clause}) OR {fallback_clause})"
+
+    clauses = [journal_clause, date_clause, design_clause]
+    majr_terms = taxonomy.DOMAIN_MAJR_TERMS.get(route)
+    if majr_terms:
+        majr_clause = "(" + " OR ".join(f'"{t}"[majr]' for t in majr_terms) + ")"
+        clauses.append(majr_clause)
+
+    return " AND ".join(clauses)
+
+
+def esearch_live(term: str, email: str, api_key: str | None = None, retmax: int = 2000) -> list[str]:
+    """Live esearch. Used only by the CLI (step 7) -- never exercised in tests."""
+    params = {"db": "pubmed", "term": term, "retmax": retmax, "retmode": "json", "email": email, "tool": "yir-engine"}
+    if api_key:
+        params["api_key"] = api_key
+    url = ESEARCH_URL + "?" + urllib.parse.urlencode(params)
+    with urllib.request.urlopen(url, timeout=60) as resp:
+        return json.loads(resp.read())["esearchresult"]["idlist"]
