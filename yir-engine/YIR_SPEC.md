@@ -609,3 +609,4 @@ bri-gest/
 3. Is the Themes narrative auto-drafted quarterly for editing, or written by hand?
 4. The NZ availability list (`nz_access.yaml`). Is it maintained by hand, or seeded from the PHARMAC Schedule each year?
 5. Bri-gest abstract policy: align it with the YIR licence gate, or keep verbatim abstracts there (section 7a)?
+6. **SJR data sourcing (step 5, 30 Nov 2026).** `scimagojr.com` blocks programmatic access (Cloudflare 403 on both a plain fetch and an authenticated fetch tool) — `config/journals_sjr.csv` is scaffolded (header only, §6.3/§12) but not populated, and `attention.journal_prior_source` stays `if_percentile_within_brigest` until it is. Needs either a manually exported CSV (if Brian has Scimago access) or a different, actually-fetchable journal-rank source. `enrich.py`'s `journal_prior()` already falls back to the IF-percentile method per-journal, so this doesn't block anything else in step 5 or 6.

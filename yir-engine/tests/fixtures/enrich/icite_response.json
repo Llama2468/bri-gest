@@ -1,0 +1,1891 @@
+{
+  "data": [
+    {
+      "_id": "42210493",
+      "pmid": 42210493,
+      "title": "The American Thyroid Association Multidisciplinary Consensus Statement on Ambulatory Thyroid Surgery.",
+      "doi": "10.1177/10507256261442596",
+      "authors": [
+        {
+          "lastName": "Noureldine",
+          "fullName": "Noureldine, Salem I",
+          "firstName": "Salem I"
+        },
+        {
+          "lastName": "Seib",
+          "fullName": "Seib, Carolyn D",
+          "firstName": "Carolyn D"
+        },
+        {
+          "lastName": "Buczek",
+          "fullName": "Buczek, Erin J",
+          "firstName": "Erin J"
+        },
+        {
+          "lastName": "David",
+          "fullName": "David, Marianne",
+          "firstName": "Marianne"
+        },
+        {
+          "lastName": "Dhingra",
+          "fullName": "Dhingra, Jagdish K",
+          "firstName": "Jagdish K"
+        },
+        {
+          "lastName": "Ganly",
+          "fullName": "Ganly, Ian",
+          "firstName": "Ian"
+        },
+        {
+          "lastName": "James",
+          "fullName": "James, Benjamin C",
+          "firstName": "Benjamin C"
+        },
+        {
+          "lastName": "Khoury",
+          "fullName": "Khoury, Nadia",
+          "firstName": "Nadia"
+        },
+        {
+          "lastName": "Modi",
+          "fullName": "Modi, Biren P",
+          "firstName": "Biren P"
+        },
+        {
+          "lastName": "Parangi",
+          "fullName": "Parangi, Sareh",
+          "firstName": "Sareh"
+        },
+        {
+          "lastName": "Pitt",
+          "fullName": "Pitt, Susan C",
+          "firstName": "Susan C"
+        },
+        {
+          "lastName": "Russell",
+          "fullName": "Russell, Jonathon O",
+          "firstName": "Jonathon O"
+        },
+        {
+          "lastName": "Sebelik",
+          "fullName": "Sebelik, Merry E",
+          "firstName": "Merry E"
+        },
+        {
+          "lastName": "Smith",
+          "fullName": "Smith, Pinar J",
+          "firstName": "Pinar J"
+        },
+        {
+          "lastName": "Sorensen",
+          "fullName": "Sorensen, Meredith J",
+          "firstName": "Meredith J"
+        },
+        {
+          "lastName": "Starks",
+          "fullName": "Starks, Michael R",
+          "firstName": "Michael R"
+        },
+        {
+          "lastName": "Zafereo",
+          "fullName": "Zafereo, Mark E",
+          "firstName": "Mark E"
+        },
+        {
+          "lastName": "Noordzij",
+          "fullName": "Noordzij, J Pieter",
+          "firstName": "J Pieter"
+        },
+        {
+          "fullName": "American Thyroid Association Surgical Affairs Committee Writing Task Force"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.05,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": [
+        {
+          "42859345": 2026
+        }
+      ],
+      "year": 2026,
+      "journal": "Thyroid",
+      "is_research_article": false,
+      "citation_count": 1,
+      "field_citation_rate": 3.7499917809547387,
+      "expected_citations_per_year": null,
+      "citations_per_year": 1.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": false,
+      "cited_by_clin": null,
+      "cited_by": [
+        42859345
+      ],
+      "references": [
+        34315576,
+        33039149,
+        16823862,
+        9207162,
+        34609349,
+        28435323,
+        33502069,
+        33046210,
+        26209077,
+        23173840,
+        32540579,
+        17369135,
+        38381933,
+        24129260,
+        31047124,
+        33897619,
+        26330239,
+        28359732,
+        15657592,
+        39413511,
+        27867863,
+        29174431,
+        34192491,
+        24346178,
+        23742254,
+        38443270,
+        25930715,
+        33280499,
+        37758507,
+        35798991,
+        24964756,
+        24206619,
+        37982170,
+        39099097,
+        37995419,
+        11822946,
+        11093989,
+        32519635,
+        33563738,
+        21867389,
+        10341919,
+        16094105,
+        36147169,
+        28715809,
+        33689021,
+        34456874,
+        33386657,
+        26176370,
+        39037325,
+        31693081,
+        26778765,
+        33142070,
+        19040969,
+        18241836,
+        30196688,
+        26932945,
+        31804395,
+        40010809,
+        27006296,
+        20969691,
+        30175062,
+        38709322,
+        28988415,
+        25532435,
+        26610774,
+        39603923,
+        36843594,
+        24493789,
+        28445266,
+        34394008,
+        23015268,
+        20421007,
+        36244813,
+        32175256,
+        26886632,
+        29120517,
+        19575215,
+        28688695,
+        31532455,
+        23746996,
+        18035257,
+        30007745,
+        30710614,
+        11742317,
+        17635281,
+        22569044,
+        32467512,
+        24271160,
+        24402815,
+        28835738,
+        27521067,
+        31532475,
+        20605611,
+        33608709,
+        27456510,
+        32079830,
+        28573781,
+        28296728,
+        39628753,
+        38540288,
+        35854011,
+        22237298,
+        26135962,
+        16555087,
+        36192212,
+        29167863,
+        25934417,
+        24666803,
+        14665556,
+        18592328,
+        24163201,
+        33603941,
+        19117033,
+        33062910,
+        37740124,
+        37601928,
+        30856652,
+        26471720,
+        22511794,
+        30902456,
+        27834022,
+        37973430,
+        28877292,
+        25225123,
+        31331260,
+        22231603,
+        19451473,
+        25321339,
+        27138383,
+        22714575,
+        16871356,
+        39480373,
+        34495283,
+        17418250,
+        21868464,
+        19421770,
+        36781358,
+        18340480,
+        38360454,
+        27379388,
+        12799334,
+        38270487,
+        21088914,
+        19335706,
+        16415428,
+        30586640,
+        36862412,
+        17469110,
+        39653396,
+        38021981,
+        12067003,
+        37163465,
+        33247492,
+        38861184,
+        18366712,
+        33796809,
+        34545943,
+        34784328,
+        36406372,
+        35504610,
+        33341250,
+        31087023,
+        26632676,
+        34677759,
+        17370085,
+        32276716,
+        37533002,
+        17309966,
+        22276600,
+        28179452,
+        31582306,
+        16571088,
+        17363846,
+        33515678,
+        29049457,
+        29848235,
+        22917646,
+        38828931,
+        26077393,
+        34378810,
+        38494856,
+        33689156,
+        7491522,
+        34126805
+      ],
+      "provisional": false
+    },
+    {
+      "_id": "42295772",
+      "pmid": 42295772,
+      "title": "Lifestyle and Metformin Interventions and Risk of Multimorbidity in Adults With Prediabetes.",
+      "doi": "10.1001/jama.2026.8492",
+      "authors": [
+        {
+          "lastName": "Salive",
+          "fullName": "Salive, Marcel E",
+          "firstName": "Marcel E"
+        },
+        {
+          "lastName": "Tjaden",
+          "fullName": "Tjaden, Ashley H",
+          "firstName": "Ashley H"
+        },
+        {
+          "lastName": "Ames",
+          "fullName": "Ames, Jesse R",
+          "firstName": "Jesse R"
+        },
+        {
+          "lastName": "Crandall",
+          "fullName": "Crandall, Jill P",
+          "firstName": "Jill P"
+        },
+        {
+          "lastName": "Dabelea",
+          "fullName": "Dabelea, Dana",
+          "firstName": "Dana"
+        },
+        {
+          "lastName": "Hazuda",
+          "fullName": "Hazuda, Helen P",
+          "firstName": "Helen P"
+        },
+        {
+          "lastName": "Heckman-Stoddard",
+          "fullName": "Heckman-Stoddard, Brandy M",
+          "firstName": "Brandy M"
+        },
+        {
+          "lastName": "Huckfeldt",
+          "fullName": "Huckfeldt, Peter J",
+          "firstName": "Peter J"
+        },
+        {
+          "lastName": "Kuo",
+          "fullName": "Kuo, Shihchen",
+          "firstName": "Shihchen"
+        },
+        {
+          "lastName": "Strotmeyer",
+          "fullName": "Strotmeyer, Elsa S",
+          "firstName": "Elsa S"
+        },
+        {
+          "lastName": "Temprosa",
+          "fullName": "Temprosa, Marinella",
+          "firstName": "Marinella"
+        },
+        {
+          "lastName": "Venditti",
+          "fullName": "Venditti, Elizabeth M",
+          "firstName": "Elizabeth M"
+        },
+        {
+          "fullName": "DPP Research Group"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.25,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": [
+        {
+          "42851580": 2026
+        }
+      ],
+      "year": 2026,
+      "journal": "JAMA",
+      "is_research_article": true,
+      "citation_count": 1,
+      "field_citation_rate": 7.300183382490838,
+      "expected_citations_per_year": null,
+      "citations_per_year": 1.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": true,
+      "cited_by_clin": null,
+      "cited_by": [
+        42851580
+      ],
+      "references": [
+        26377054,
+        39304796,
+        34697033,
+        11092283,
+        19878986,
+        10189543,
+        30234766,
+        33741663,
+        32925467,
+        12453955,
+        27304507,
+        34399960,
+        39425955,
+        35603600,
+        18711387,
+        26714567,
+        25649210,
+        23372025,
+        16936160,
+        40311647,
+        15838067,
+        34788804,
+        31009939,
+        40243198,
+        38740476,
+        33564944,
+        18313558,
+        33974576,
+        36307329,
+        29108888,
+        11832527,
+        36915943,
+        33428709
+      ],
+      "provisional": false
+    },
+    {
+      "_id": "42460773",
+      "pmid": 42460773,
+      "title": "Consensus on biomarker utility for ACTH-dependent Cushing syndrome: a Pituitary Society Modified Delphi Panel.",
+      "doi": "10.1210/clinem/dgag279",
+      "authors": [
+        {
+          "lastName": "Fleseriu",
+          "fullName": "Fleseriu, Maria",
+          "firstName": "Maria"
+        },
+        {
+          "lastName": "Biller",
+          "fullName": "Biller, Beverly M K",
+          "firstName": "Beverly M K"
+        },
+        {
+          "lastName": "Bancos",
+          "fullName": "Bancos, Irina",
+          "firstName": "Irina"
+        },
+        {
+          "lastName": "Fukuoka",
+          "fullName": "Fukuoka, Hidenori",
+          "firstName": "Hidenori"
+        },
+        {
+          "lastName": "Reincke",
+          "fullName": "Reincke, Martin",
+          "firstName": "Martin"
+        },
+        {
+          "lastName": "Newell-Price",
+          "fullName": "Newell-Price, John",
+          "firstName": "John"
+        },
+        {
+          "lastName": "Melmed",
+          "fullName": "Melmed, Shlomo",
+          "firstName": "Shlomo"
+        },
+        {
+          "fullName": "Pituitary Society International Cushing Syndrome Delphi Panel Consensus Group\n"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.25,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": [
+        {
+          "42460773": 2026
+        }
+      ],
+      "year": 2026,
+      "journal": "J Clin Endocrinol Metab",
+      "is_research_article": true,
+      "citation_count": 1,
+      "field_citation_rate": 7.468206381479773,
+      "expected_citations_per_year": null,
+      "citations_per_year": 1.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": false,
+      "cited_by_clin": null,
+      "cited_by": [
+        42460773
+      ],
+      "references": [
+        40172910,
+        40104565,
+        31665382,
+        41619159,
+        32060528,
+        27209465,
+        34648626,
+        37076758,
+        41052284,
+        41168092,
+        40350797,
+        41054820,
+        41098590,
+        37432427,
+        18334580,
+        18057379,
+        40747969,
+        41130648,
+        34687601,
+        25501963,
+        40659360,
+        40173415,
+        39610378,
+        41552007,
+        38735295,
+        37318239,
+        37984386,
+        39996332,
+        24628557,
+        38609171,
+        41830485,
+        36470583,
+        33449913,
+        41577859,
+        39183039,
+        38081579,
+        40127454,
+        38767080,
+        26196950,
+        38888685,
+        40555795,
+        41581918,
+        31804965,
+        41489578,
+        42460773,
+        41282293,
+        39764253,
+        32213657,
+        26222757,
+        32133504,
+        29375480,
+        30285244,
+        37144820,
+        33675650,
+        41235993,
+        39848955,
+        39973025,
+        40954428,
+        40966724,
+        39351910,
+        24471573,
+        37537306,
+        40862086,
+        33707082,
+        35192845,
+        35671282,
+        41364328,
+        41404012,
+        41478458,
+        28377460,
+        41419261,
+        38501466,
+        35759056,
+        39612654,
+        41760839,
+        41855849,
+        31542384,
+        27736313,
+        39700451
+      ],
+      "provisional": false
+    },
+    {
+      "_id": "42744915",
+      "pmid": 42744915,
+      "title": "2026 EASD evidence-based clinical practice guideline for assessing and managing diabetes distress among adults with type 1 diabetes or type 2 diabetes.",
+      "doi": "10.1007/s00125-026-06840-0",
+      "authors": [
+        {
+          "lastName": "Speight",
+          "fullName": "Speight, Jane",
+          "firstName": "Jane"
+        },
+        {
+          "lastName": "Hermanns",
+          "fullName": "Hermanns, Norbert",
+          "firstName": "Norbert"
+        },
+        {
+          "lastName": "Jensen",
+          "fullName": "Jensen, Walther",
+          "firstName": "Walther"
+        },
+        {
+          "lastName": "Kanc",
+          "fullName": "Kanc, Karin",
+          "firstName": "Karin"
+        },
+        {
+          "lastName": "Karagiannis",
+          "fullName": "Karagiannis, Thomas",
+          "firstName": "Thomas"
+        },
+        {
+          "lastName": "Law",
+          "fullName": "Law, Michelle",
+          "firstName": "Michelle"
+        },
+        {
+          "lastName": "Mocan",
+          "fullName": "Mocan, Andreia",
+          "firstName": "Andreia"
+        },
+        {
+          "lastName": "Rutters",
+          "fullName": "Rutters, Femke",
+          "firstName": "Femke"
+        },
+        {
+          "lastName": "Sturt",
+          "fullName": "Sturt, Jackie",
+          "firstName": "Jackie"
+        },
+        {
+          "lastName": "Zaccardi",
+          "fullName": "Zaccardi, Francesco",
+          "firstName": "Francesco"
+        },
+        {
+          "lastName": "Holt",
+          "fullName": "Holt, Richard I G",
+          "firstName": "Richard I G"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.95,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": [
+        {
+          "42210751": 2026
+        },
+        {
+          "42533290": 2026
+        },
+        {
+          "41908257": 2026
+        },
+        {
+          "42165706": 2026
+        },
+        {
+          "42726276": 2026
+        },
+        {
+          "41681035": 2026
+        },
+        {
+          "43000617": 2026
+        },
+        {
+          "43069209": 2026
+        },
+        {
+          "42687898": 2026
+        },
+        {
+          "42687914": 2026
+        },
+        {
+          "42283146": 2026
+        }
+      ],
+      "year": 2026,
+      "journal": "Diabetologia",
+      "is_research_article": false,
+      "citation_count": 11,
+      "field_citation_rate": 4.442150717289376,
+      "expected_citations_per_year": 1.8402553830903712,
+      "citations_per_year": 11.0,
+      "relative_citation_ratio": 5.977431231054203,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": true,
+      "cited_by_clin": null,
+      "cited_by": [
+        42210751,
+        42533290,
+        41908257,
+        42165706,
+        42726276,
+        41681035,
+        43000617,
+        43069209,
+        42687898,
+        42687914,
+        42283146
+      ],
+      "references": [
+        32543682,
+        29947921,
+        34590174,
+        27118163,
+        40856814,
+        39393003,
+        32228288,
+        18435777,
+        26202341,
+        41358898,
+        30985025,
+        31973759,
+        21195583,
+        42726276,
+        29773539,
+        28674125,
+        24766062,
+        27879358,
+        19013741,
+        23166062,
+        37004151,
+        36829179,
+        26411924,
+        28799294,
+        28243448,
+        32360151,
+        25995123,
+        27563680,
+        37970160,
+        33055139,
+        39364272,
+        30194625,
+        37742801,
+        28389582,
+        27568646,
+        21592715,
+        38028977,
+        20956707,
+        37922320,
+        29976567,
+        28000140,
+        15913827,
+        18290863,
+        31040069,
+        25690005,
+        22002804,
+        30615479,
+        21715124,
+        26169765,
+        22414198,
+        34328029,
+        28828487,
+        40447848,
+        24913347,
+        31802921,
+        35074044,
+        27456837,
+        28246057,
+        31638279,
+        37796241,
+        35507345,
+        33258790,
+        33229189,
+        38697182,
+        35465777,
+        25765489,
+        21680932,
+        31679744,
+        26112220,
+        31661183,
+        25402398,
+        36151309,
+        25605812,
+        32799656,
+        29574995,
+        35877092,
+        34844995,
+        36612650,
+        35770030,
+        37523175,
+        16720089,
+        19183314,
+        36737757,
+        27713072,
+        21216855,
+        21455729,
+        27307710,
+        42687914,
+        34741544,
+        28447545,
+        27335319,
+        31250827,
+        23193208,
+        21194891,
+        23312392,
+        40373169,
+        31215077,
+        37806018,
+        22473437,
+        18276664,
+        40262844,
+        31862147,
+        38017616,
+        17245692,
+        28274681,
+        15510531,
+        38981568,
+        24798419,
+        37349409,
+        21294770,
+        29351961,
+        19674176,
+        31247039,
+        33444157,
+        24210673,
+        26872105,
+        34064218,
+        33842978,
+        28506956,
+        30800684,
+        30606135,
+        16911632,
+        26031804,
+        24117102,
+        32680441,
+        25633661,
+        19538238,
+        33519219,
+        38101850,
+        36396114,
+        15735199,
+        27932687,
+        21226754,
+        38739919,
+        37981751,
+        23735726,
+        26287511,
+        35041970,
+        32130112,
+        20375351,
+        34875666,
+        26275164,
+        26221528,
+        7555499,
+        8088133,
+        15186867,
+        31802530,
+        28739179,
+        19256406,
+        36198143,
+        31630899,
+        19297117,
+        23368423,
+        37593144,
+        20076768,
+        21788632,
+        29680319
+      ],
+      "provisional": true
+    },
+    {
+      "_id": "42814954",
+      "pmid": 42814954,
+      "title": "Retatrutide, a Triple Hormone Receptor Agonist, for Treatment of Obesity.",
+      "doi": "10.1056/NEJMoa2604169",
+      "authors": [
+        {
+          "lastName": "Jastreboff",
+          "fullName": "Jastreboff, Ania M",
+          "firstName": "Ania M"
+        },
+        {
+          "lastName": "Kaplan",
+          "fullName": "Kaplan, Lee M",
+          "firstName": "Lee M"
+        },
+        {
+          "lastName": "Davies",
+          "fullName": "Davies, Melanie J",
+          "firstName": "Melanie J"
+        },
+        {
+          "lastName": "Wilding",
+          "fullName": "Wilding, John P H",
+          "firstName": "John P H"
+        },
+        {
+          "lastName": "Ahmad",
+          "fullName": "Ahmad, Nadia N",
+          "firstName": "Nadia N"
+        },
+        {
+          "lastName": "Murray",
+          "fullName": "Murray, Megan",
+          "firstName": "Megan"
+        },
+        {
+          "lastName": "Du",
+          "fullName": "Du, Yu",
+          "firstName": "Yu"
+        },
+        {
+          "lastName": "Makarova",
+          "fullName": "Makarova, Nune",
+          "firstName": "Nune"
+        },
+        {
+          "lastName": "Giblin",
+          "fullName": "Giblin, Kathryn",
+          "firstName": "Kathryn"
+        },
+        {
+          "lastName": "Schloot",
+          "fullName": "Schloot, Nanette C",
+          "firstName": "Nanette C"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Yan",
+          "firstName": "Yan"
+        },
+        {
+          "fullName": "TRIUMPH-1 Investigators"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.25,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": [
+        {
+          "42539104": 2026
+        },
+        {
+          "43047656": 2026
+        },
+        {
+          "43027901": 2026
+        }
+      ],
+      "year": 2026,
+      "journal": "N Engl J Med",
+      "is_research_article": true,
+      "citation_count": 3,
+      "field_citation_rate": 10.076907344088847,
+      "expected_citations_per_year": null,
+      "citations_per_year": 3.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": true,
+      "cited_by_clin": null,
+      "cited_by": [
+        42539104,
+        43047656,
+        43027901
+      ],
+      "references": [],
+      "provisional": false
+    },
+    {
+      "_id": "42815506",
+      "pmid": 42815506,
+      "title": "Cardiovascular safety of orforglipron versus insulin glargine in adults with type 2 diabetes at increased cardiovascular risk (ACHIEVE-4): a phase 3, event-driven, randomised, open-label, non-inferiority, active comparator trial.",
+      "doi": "10.1016/S0140-6736(26)01865-9",
+      "authors": [
+        {
+          "lastName": "Klein",
+          "fullName": "Klein, Klara R",
+          "firstName": "Klara R"
+        },
+        {
+          "lastName": "Wysham",
+          "fullName": "Wysham, Carol",
+          "firstName": "Carol"
+        },
+        {
+          "lastName": "Tuttle",
+          "fullName": "Tuttle, Katherine R",
+          "firstName": "Katherine R"
+        },
+        {
+          "lastName": "Davies",
+          "fullName": "Davies, Melanie J",
+          "firstName": "Melanie J"
+        },
+        {
+          "lastName": "Cox",
+          "fullName": "Cox, David",
+          "firstName": "David"
+        },
+        {
+          "lastName": "Chen",
+          "fullName": "Chen, Jiaxun",
+          "firstName": "Jiaxun"
+        },
+        {
+          "lastName": "Wu",
+          "fullName": "Wu, Wen-Shuo",
+          "firstName": "Wen-Shuo"
+        },
+        {
+          "lastName": "Denning",
+          "fullName": "Denning, Max",
+          "firstName": "Max"
+        },
+        {
+          "lastName": "Liu",
+          "fullName": "Liu, Rong",
+          "firstName": "Rong"
+        },
+        {
+          "lastName": "Ludwig",
+          "fullName": "Ludwig, Lisa",
+          "firstName": "Lisa"
+        },
+        {
+          "lastName": "Meskimen",
+          "fullName": "Meskimen, Eric R",
+          "firstName": "Eric R"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.5,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": [
+        {
+          "43037879": 2026
+        }
+      ],
+      "year": 2026,
+      "journal": "Lancet",
+      "is_research_article": true,
+      "citation_count": 1,
+      "field_citation_rate": 20.571206697190775,
+      "expected_citations_per_year": null,
+      "citations_per_year": 1.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": true,
+      "cited_by_clin": null,
+      "cited_by": [
+        43037879
+      ],
+      "references": [],
+      "provisional": false
+    },
+    {
+      "_id": "42825450",
+      "pmid": 42825450,
+      "title": "Management of Type 2 Diabetes, 2026. A Consensus Report by the American Diabetes Association (ADA) and the European Association for the Study of Diabetes (EASD).",
+      "doi": "10.2337/dci26-0141",
+      "authors": [
+        {
+          "lastName": "Davies",
+          "fullName": "Davies, Melanie J",
+          "firstName": "Melanie J"
+        },
+        {
+          "lastName": "Aroda",
+          "fullName": "Aroda, Vanita R",
+          "firstName": "Vanita R"
+        },
+        {
+          "lastName": "Bajaj",
+          "fullName": "Bajaj, Mandeep",
+          "firstName": "Mandeep"
+        },
+        {
+          "lastName": "ElSayed",
+          "fullName": "ElSayed, Nuha A",
+          "firstName": "Nuha A"
+        },
+        {
+          "lastName": "Giorgino",
+          "fullName": "Giorgino, Francesco",
+          "firstName": "Francesco"
+        },
+        {
+          "lastName": "Green",
+          "fullName": "Green, Jennifer",
+          "firstName": "Jennifer"
+        },
+        {
+          "lastName": "Kalyani",
+          "fullName": "Kalyani, Rita R",
+          "firstName": "Rita R"
+        },
+        {
+          "lastName": "Maruthur",
+          "fullName": "Maruthur, Nisa M",
+          "firstName": "Nisa M"
+        },
+        {
+          "lastName": "Mathieu",
+          "fullName": "Mathieu, Chantal",
+          "firstName": "Chantal"
+        },
+        {
+          "lastName": "Rosas",
+          "fullName": "Rosas, Sylvia E",
+          "firstName": "Sylvia E"
+        },
+        {
+          "lastName": "Rossing",
+          "fullName": "Rossing, Peter",
+          "firstName": "Peter"
+        },
+        {
+          "lastName": "Slater",
+          "fullName": "Slater, Tommy",
+          "firstName": "Tommy"
+        },
+        {
+          "lastName": "Tankova",
+          "fullName": "Tankova, Tsvetalina",
+          "firstName": "Tsvetalina"
+        },
+        {
+          "lastName": "Topsever",
+          "fullName": "Topsever, Pinar",
+          "firstName": "Pinar"
+        },
+        {
+          "lastName": "Tsapas",
+          "fullName": "Tsapas, Apostolos",
+          "firstName": "Apostolos"
+        },
+        {
+          "lastName": "Buse",
+          "fullName": "Buse, John B",
+          "firstName": "John B"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.05,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": [
+        {
+          "43074480": 2026
+        }
+      ],
+      "year": 2026,
+      "journal": "Diabetes Care",
+      "is_research_article": false,
+      "citation_count": 1,
+      "field_citation_rate": 10.562679600165387,
+      "expected_citations_per_year": null,
+      "citations_per_year": 1.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": false,
+      "cited_by_clin": null,
+      "cited_by": [
+        43074480
+      ],
+      "references": [],
+      "provisional": false
+    },
+    {
+      "_id": "42834229",
+      "pmid": 42834229,
+      "title": "Oral small-molecule GLP-1RA safiglipron versus dapagliflozin in type 2 diabetes: a randomized, double-blind, active-comparator-controlled phase 3 trial.",
+      "doi": "10.1038/s41591-026-04713-y",
+      "authors": [
+        {
+          "lastName": "Guo",
+          "fullName": "Guo, Lixin",
+          "firstName": "Lixin"
+        },
+        {
+          "lastName": "Yu",
+          "fullName": "Yu, Dongni",
+          "firstName": "Dongni"
+        },
+        {
+          "lastName": "Xu",
+          "fullName": "Xu, Yimei",
+          "firstName": "Yimei"
+        },
+        {
+          "lastName": "Tang",
+          "fullName": "Tang, Guo",
+          "firstName": "Guo"
+        },
+        {
+          "lastName": "Peng",
+          "fullName": "Peng, Liang",
+          "firstName": "Liang"
+        },
+        {
+          "lastName": "Meng",
+          "fullName": "Meng, Chao",
+          "firstName": "Chao"
+        },
+        {
+          "lastName": "Zhao",
+          "fullName": "Zhao, Meng",
+          "firstName": "Meng"
+        },
+        {
+          "lastName": "Hu",
+          "fullName": "Hu, Wen",
+          "firstName": "Wen"
+        },
+        {
+          "lastName": "Huang",
+          "fullName": "Huang, Debin",
+          "firstName": "Debin"
+        },
+        {
+          "lastName": "Zeng",
+          "fullName": "Zeng, Chaoyang",
+          "firstName": "Chaoyang"
+        },
+        {
+          "lastName": "Yu",
+          "fullName": "Yu, Lei",
+          "firstName": "Lei"
+        },
+        {
+          "lastName": "Wu",
+          "fullName": "Wu, Guangxiu",
+          "firstName": "Guangxiu"
+        },
+        {
+          "lastName": "Zhang",
+          "fullName": "Zhang, Lihui",
+          "firstName": "Lihui"
+        },
+        {
+          "lastName": "Gao",
+          "fullName": "Gao, Yuan",
+          "firstName": "Yuan"
+        },
+        {
+          "lastName": "Zhong",
+          "fullName": "Zhong, Tingyan",
+          "firstName": "Tingyan"
+        },
+        {
+          "lastName": "Ye",
+          "fullName": "Ye, Zi",
+          "firstName": "Zi"
+        },
+        {
+          "fullName": "OUTSTAND-2 Investigator Group"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.05,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": null,
+      "year": 2026,
+      "journal": "Nat Med",
+      "is_research_article": true,
+      "citation_count": 0,
+      "field_citation_rate": null,
+      "expected_citations_per_year": null,
+      "citations_per_year": 0.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": true,
+      "cited_by_clin": null,
+      "cited_by": null,
+      "references": [
+        40544435,
+        34216571,
+        42234428,
+        35508700,
+        42259343,
+        25944304,
+        38262663,
+        33964002,
+        42259339,
+        42331800,
+        31530666,
+        39353925,
+        39098317,
+        41931049,
+        39243175,
+        39924177,
+        41358900,
+        39814030,
+        38456601,
+        42472282,
+        37952217,
+        41765029,
+        38100147
+      ],
+      "provisional": false
+    },
+    {
+      "_id": "42962687",
+      "pmid": 42962687,
+      "title": "Efficacy and safety of oral orforglipron in Japanese participants with obesity disease (ATTAIN-J): a double-blind, randomised, placebo-controlled, parallel-group, phase 3 trial.",
+      "doi": "10.1016/S2213-8587(26)00232-9",
+      "authors": [
+        {
+          "lastName": "Yokote",
+          "fullName": "Yokote, Koutaro",
+          "firstName": "Koutaro"
+        },
+        {
+          "lastName": "Yamauchi",
+          "fullName": "Yamauchi, Toshimasa",
+          "firstName": "Toshimasa"
+        },
+        {
+          "lastName": "Shingaki",
+          "fullName": "Shingaki, Tomotaka",
+          "firstName": "Tomotaka"
+        },
+        {
+          "lastName": "Chin",
+          "fullName": "Chin, Rina",
+          "firstName": "Rina"
+        },
+        {
+          "lastName": "Oura",
+          "fullName": "Oura, Tomonori",
+          "firstName": "Tomonori"
+        },
+        {
+          "lastName": "Nagai",
+          "fullName": "Nagai, Yukiko",
+          "firstName": "Yukiko"
+        },
+        {
+          "lastName": "Shimomura",
+          "fullName": "Shimomura, Iichiro",
+          "firstName": "Iichiro"
+        },
+        {
+          "lastName": "Kadowaki",
+          "fullName": "Kadowaki, Takashi",
+          "firstName": "Takashi"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.05,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": null,
+      "year": 2026,
+      "journal": "Lancet Diabetes Endocrinol",
+      "is_research_article": true,
+      "citation_count": 0,
+      "field_citation_rate": null,
+      "expected_citations_per_year": null,
+      "citations_per_year": 0.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": true,
+      "cited_by_clin": null,
+      "cited_by": null,
+      "references": [],
+      "provisional": false
+    },
+    {
+      "_id": "43020520",
+      "pmid": 43020520,
+      "title": "Effect of intensive blood pressure control on cognitive outcomes and brain structures in adults with type 2 diabetes: prespecified analysis of secondary outcomes of BPROAD randomised controlled trial.",
+      "doi": "10.1136/bmj-2026-101209",
+      "authors": [
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Weiqing",
+          "firstName": "Weiqing"
+        },
+        {
+          "lastName": "Xu",
+          "fullName": "Xu, Yu",
+          "firstName": "Yu"
+        },
+        {
+          "lastName": "Xu",
+          "fullName": "Xu, Fengmei",
+          "firstName": "Fengmei"
+        },
+        {
+          "lastName": "Pan",
+          "fullName": "Pan, Huanfeng",
+          "firstName": "Huanfeng"
+        },
+        {
+          "lastName": "Geng",
+          "fullName": "Geng, Xiuqin",
+          "firstName": "Xiuqin"
+        },
+        {
+          "lastName": "Li",
+          "fullName": "Li, Yufang",
+          "firstName": "Yufang"
+        },
+        {
+          "lastName": "He",
+          "fullName": "He, Yifei",
+          "firstName": "Yifei"
+        },
+        {
+          "lastName": "Xing",
+          "fullName": "Xing, Guihong",
+          "firstName": "Guihong"
+        },
+        {
+          "lastName": "Lu",
+          "fullName": "Lu, Jieli",
+          "firstName": "Jieli"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Tiange",
+          "firstName": "Tiange"
+        },
+        {
+          "lastName": "Liu",
+          "fullName": "Liu, Yan",
+          "firstName": "Yan"
+        },
+        {
+          "lastName": "Li",
+          "fullName": "Li, Tingzhi",
+          "firstName": "Tingzhi"
+        },
+        {
+          "lastName": "Duan",
+          "fullName": "Duan, Peng",
+          "firstName": "Peng"
+        },
+        {
+          "lastName": "Zhang",
+          "fullName": "Zhang, Qian",
+          "firstName": "Qian"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Jiangmin",
+          "firstName": "Jiangmin"
+        },
+        {
+          "lastName": "Zhao",
+          "fullName": "Zhao, Yonghui",
+          "firstName": "Yonghui"
+        },
+        {
+          "lastName": "Lu",
+          "fullName": "Lu, Ping",
+          "firstName": "Ping"
+        },
+        {
+          "lastName": "Zheng",
+          "fullName": "Zheng, Ruizhi",
+          "firstName": "Ruizhi"
+        },
+        {
+          "lastName": "Chen",
+          "fullName": "Chen, Yuhong",
+          "firstName": "Yuhong"
+        },
+        {
+          "lastName": "Fu",
+          "fullName": "Fu, Songbo",
+          "firstName": "Songbo"
+        },
+        {
+          "lastName": "Wu",
+          "fullName": "Wu, Shengli",
+          "firstName": "Shengli"
+        },
+        {
+          "lastName": "Chen",
+          "fullName": "Chen, Weihong",
+          "firstName": "Weihong"
+        },
+        {
+          "lastName": "Zheng",
+          "fullName": "Zheng, Hongting",
+          "firstName": "Hongting"
+        },
+        {
+          "lastName": "Deng",
+          "fullName": "Deng, Juan",
+          "firstName": "Juan"
+        },
+        {
+          "lastName": "Chen",
+          "fullName": "Chen, Shengdi",
+          "firstName": "Shengdi"
+        },
+        {
+          "lastName": "Liu",
+          "fullName": "Liu, Jun",
+          "firstName": "Jun"
+        },
+        {
+          "lastName": "Li",
+          "fullName": "Li, Binyin",
+          "firstName": "Binyin"
+        },
+        {
+          "lastName": "Hu",
+          "fullName": "Hu, Weiguo",
+          "firstName": "Weiguo"
+        },
+        {
+          "lastName": "Wu",
+          "fullName": "Wu, Shujing",
+          "firstName": "Shujing"
+        },
+        {
+          "lastName": "Niu",
+          "fullName": "Niu, Jingya",
+          "firstName": "Jingya"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Jingya",
+          "firstName": "Jingya"
+        },
+        {
+          "lastName": "Zhou",
+          "fullName": "Zhou, Qi",
+          "firstName": "Qi"
+        },
+        {
+          "lastName": "Liu",
+          "fullName": "Liu, Leshan",
+          "firstName": "Leshan"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Xiaolu",
+          "firstName": "Xiaolu"
+        },
+        {
+          "lastName": "Zhou",
+          "fullName": "Zhou, Yusen",
+          "firstName": "Yusen"
+        },
+        {
+          "lastName": "Liu",
+          "fullName": "Liu, Dekuan",
+          "firstName": "Dekuan"
+        },
+        {
+          "lastName": "Li",
+          "fullName": "Li, Qiuyun",
+          "firstName": "Qiuyun"
+        },
+        {
+          "lastName": "Shang",
+          "fullName": "Shang, Deyu",
+          "firstName": "Deyu"
+        },
+        {
+          "lastName": "Zheng",
+          "fullName": "Zheng, Airong",
+          "firstName": "Airong"
+        },
+        {
+          "lastName": "Zhang",
+          "fullName": "Zhang, Chunfang",
+          "firstName": "Chunfang"
+        },
+        {
+          "lastName": "Xu",
+          "fullName": "Xu, Yuchen",
+          "firstName": "Yuchen"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Jiqiu",
+          "firstName": "Jiqiu"
+        },
+        {
+          "lastName": "He",
+          "fullName": "He, Xiadi",
+          "firstName": "Xiadi"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Siyu",
+          "firstName": "Siyu"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Zhihong",
+          "firstName": "Zhihong"
+        },
+        {
+          "lastName": "Yuan",
+          "fullName": "Yuan, Guoyue",
+          "firstName": "Guoyue"
+        },
+        {
+          "lastName": "Peng",
+          "fullName": "Peng, Jijun",
+          "firstName": "Jijun"
+        },
+        {
+          "lastName": "Cui",
+          "fullName": "Cui, Peixia",
+          "firstName": "Peixia"
+        },
+        {
+          "lastName": "Wang",
+          "fullName": "Wang, Suijun",
+          "firstName": "Suijun"
+        },
+        {
+          "lastName": "Dang",
+          "fullName": "Dang, Hongbo",
+          "firstName": "Hongbo"
+        },
+        {
+          "lastName": "Yan",
+          "fullName": "Yan, Fuhua",
+          "firstName": "Fuhua"
+        },
+        {
+          "lastName": "He",
+          "fullName": "He, Naying",
+          "firstName": "Naying"
+        },
+        {
+          "lastName": "Wan",
+          "fullName": "Wan, Qin",
+          "firstName": "Qin"
+        },
+        {
+          "lastName": "Yang",
+          "fullName": "Yang, Jian",
+          "firstName": "Jian"
+        },
+        {
+          "lastName": "Liu",
+          "fullName": "Liu, Yu",
+          "firstName": "Yu"
+        },
+        {
+          "lastName": "Ning",
+          "fullName": "Ning, Guang",
+          "firstName": "Guang"
+        },
+        {
+          "lastName": "Li",
+          "fullName": "Li, Mian",
+          "firstName": "Mian"
+        },
+        {
+          "lastName": "Bi",
+          "fullName": "Bi, Yufang",
+          "firstName": "Yufang"
+        },
+        {
+          "fullName": "BPROAD Research Group"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.05,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": null,
+      "year": 2026,
+      "journal": "BMJ",
+      "is_research_article": true,
+      "citation_count": 0,
+      "field_citation_rate": null,
+      "expected_citations_per_year": null,
+      "citations_per_year": 0.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": true,
+      "cited_by_clin": null,
+      "cited_by": null,
+      "references": [],
+      "provisional": false
+    },
+    {
+      "_id": "43049183",
+      "pmid": 43049183,
+      "title": "International Consensus on Clinical Trial Endpoints in Autosomal Dominant Osteopetrosis.",
+      "doi": "10.1093/jbmr/zjag162",
+      "authors": [
+        {
+          "lastName": "Polgreen",
+          "fullName": "Polgreen, Lynda E",
+          "firstName": "Lynda E"
+        },
+        {
+          "lastName": "Imel",
+          "fullName": "Imel, Erik A",
+          "firstName": "Erik A"
+        },
+        {
+          "lastName": "Carpenter",
+          "fullName": "Carpenter, Thomas O",
+          "firstName": "Thomas O"
+        },
+        {
+          "lastName": "Cohen-Solal",
+          "fullName": "Cohen-Solal, Martine",
+          "firstName": "Martine"
+        },
+        {
+          "lastName": "Ing",
+          "fullName": "Ing, Steven W",
+          "firstName": "Steven W"
+        },
+        {
+          "lastName": "Gebregziabher",
+          "fullName": "Gebregziabher, Netsanet",
+          "firstName": "Netsanet"
+        },
+        {
+          "lastName": "Levine",
+          "fullName": "Levine, Michael A",
+          "firstName": "Michael A"
+        },
+        {
+          "lastName": "M\u00e4kitie",
+          "fullName": "M\u00e4kitie, Outi",
+          "firstName": "Outi"
+        },
+        {
+          "lastName": "Rush",
+          "fullName": "Rush, Eric T",
+          "firstName": "Eric T"
+        },
+        {
+          "lastName": "Tosi",
+          "fullName": "Tosi, Laura",
+          "firstName": "Laura"
+        },
+        {
+          "lastName": "Ward",
+          "fullName": "Ward, Leanne M",
+          "firstName": "Leanne M"
+        },
+        {
+          "lastName": "Liu",
+          "fullName": "Liu, Ziyue",
+          "firstName": "Ziyue"
+        },
+        {
+          "lastName": "Econs",
+          "fullName": "Econs, Michael J",
+          "firstName": "Michael J"
+        }
+      ],
+      "animal": 0.0,
+      "human": 0.6666666666666666,
+      "apt": 0.05,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": null,
+      "year": 2026,
+      "journal": "J Bone Miner Res",
+      "is_research_article": true,
+      "citation_count": 0,
+      "field_citation_rate": null,
+      "expected_citations_per_year": null,
+      "citations_per_year": 0.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.3333333333333333,
+      "x_coord": -0.28867513459481287,
+      "y_coord": 0.5,
+      "is_clinical": false,
+      "cited_by_clin": null,
+      "cited_by": null,
+      "references": [],
+      "provisional": false
+    },
+    {
+      "_id": "43077345",
+      "pmid": 43077345,
+      "title": "Secondary adrenal insufficiency prevalence in patients with euvolaemic hyponatraemia - analysis of a randomized controlled, parallel-group trial (standard care versus guideline based).",
+      "doi": "10.1093/ejendo/lvag228",
+      "authors": [
+        {
+          "lastName": "Galvagno",
+          "fullName": "Galvagno, Lea",
+          "firstName": "Lea"
+        },
+        {
+          "lastName": "M\u00fcller",
+          "fullName": "M\u00fcller, Michelle Patricia",
+          "firstName": "Michelle Patricia"
+        },
+        {
+          "lastName": "Potasso",
+          "fullName": "Potasso, Laura",
+          "firstName": "Laura"
+        },
+        {
+          "lastName": "Hoorn",
+          "fullName": "Hoorn, Ewout J",
+          "firstName": "Ewout J"
+        },
+        {
+          "lastName": "Refardt",
+          "fullName": "Refardt, Julie",
+          "firstName": "Julie"
+        },
+        {
+          "lastName": "Christ-Crain",
+          "fullName": "Christ-Crain, Mirjam",
+          "firstName": "Mirjam"
+        },
+        {
+          "fullName": "HIT study investigators"
+        }
+      ],
+      "animal": 0.0,
+      "human": 1.0,
+      "apt": 0.05,
+      "citedByClinicalArticle": false,
+      "citedByPmidsByYear": null,
+      "year": 2026,
+      "journal": "Eur J Endocrinol",
+      "is_research_article": true,
+      "citation_count": 0,
+      "field_citation_rate": null,
+      "expected_citations_per_year": null,
+      "citations_per_year": 0.0,
+      "relative_citation_ratio": null,
+      "nih_percentile": null,
+      "molecular_cellular": 0.0,
+      "x_coord": 0.0,
+      "y_coord": 1.0,
+      "is_clinical": false,
+      "cited_by_clin": null,
+      "cited_by": null,
+      "references": [],
+      "provisional": false
+    }
+  ]
+}
