@@ -169,12 +169,19 @@ def classify_all(
 def run_pipeline(
     window_key: str, configs: dict, *, harvest_group: HarvestGroupFetch, classify_fetch: ClassifyFetch,
     fetch_openalex: EnrichFetch, fetch_icite: EnrichFetch, as_of: str,
-    force: bool = False, site_dir: Path | None = None,
+    force: bool = False, site_dir: Path | None = None, window_override: dict | None = None,
 ) -> dict:
     """`classify_fetch` must already have nz_access and the rendered system prompt bound in
-    (see main()'s closure) -- run_pipeline itself is prompt-agnostic."""
+    (see main()'s closure) -- run_pipeline itself is prompt-agnostic.
+
+    `window_override` bypasses `resolve_window` with an explicit {"from", "to"} dict. Not exposed
+    on the CLI (YIR_SPEC's windows are strictly "current" or a named banked year) -- it exists so
+    a one-off verification script can run the real pipeline over a short, cheap live date range
+    before trusting a full `--window current` run. `window_key` still only names the report/output
+    file in that case; it is never looked up in `corpus_cfg["banked_years"]`, so pass something
+    that isn't "current" or a real banked year name to avoid confusing provenance."""
     corpus_cfg, scoring_cfg, site_cfg = configs["corpus"], configs["scoring"], configs["site"]
-    window = resolve_window(window_key, corpus_cfg)
+    window = window_override or resolve_window(window_key, corpus_cfg)
 
     harvested = harvest_all_groups(window, harvest_group)
     kept, excluded_log = dedupe_mod.dedupe(harvested, window)
