@@ -1,6 +1,6 @@
 # Endocrine Year-in-Review Engine: Build Specification
 
-**Version:** 0.8 (30 Nov 2026). Adds the year selector — current (rolling 12 months) plus one banked past calendar year — and a light-pass retraction checker for banked years. No other design changes from 0.7.
+**Version:** 0.9 (30 Nov 2026). Iteration 1 (steps 1–7) is code-complete: harvest through build, `cli.py`, the run report, the retraction checker, and the independent-review checklist. No design changes from 0.8 — this just records the handover being finished.
 **Date:** 2026-11-30
 **Owner:** Brian Corley
 **Builder:** Claude Code
@@ -20,9 +20,15 @@
 |---|---|---|
 | Pilot page | **Live** at https://llama2468.github.io/bri-gest/yir/ (`yir-v0.1-pilot`). It uses pilot scoring, not C/S/A, and is not linked from the hub. | `yir/index.html` (built from `yir-engine/template/index.src.html` + `tests/fixtures/pilot_83.json`) |
 | Iteration 1, step 1: models, config, journal sync | **Done** | `src/yir/models.py`, `src/yir/journals.py`, `config/*.yaml` |
-| Iteration 1, step 2: C/S/A scoring + sensitivity | **Done.** Checkpoint reviewed and accepted by Brian on 27 Nov 2026. | `src/yir/score.py`, `src/yir/sensitivity.py`, `src/yir/checkpoint.py`, `tests/golden/checkpoint_10.json` |
-| Tests | 17 passing, all offline. CI runs ruff + pytest on `yir-engine/**` (`.github/workflows/yir-engine-tests.yml`). | `tests/` |
-| Iteration 1, steps 3–7 | **Not started.** Handed to Claude Code (section 13). | — |
+| Iteration 1, step 2: C/S/A scoring + sensitivity | **Done.** Checkpoint reviewed and accepted by Brian on 27 Nov 2026. `score.py`/`sensitivity.py`/`scoring.yaml`/`tests/golden/` stayed untouched through steps 3–7. | `src/yir/score.py`, `src/yir/sensitivity.py`, `src/yir/checkpoint.py`, `tests/golden/checkpoint_10.json` |
+| Iteration 1, step 3: harvest, dedupe, rules | **Done.** `build_esearch_term` (design + domain filter), real recorded PubMed XML fixtures. | `src/yir/harvest.py`, `dedupe.py`, `rules.py`, `taxonomy.py` |
+| Iteration 1, step 4: classify | **Done.** Anthropic tool-use call, the §5 guards. No live key in this environment — tested against hand-authored fixture responses, clearly labelled as such. | `src/yir/classify.py` |
+| Iteration 1, step 5: enrich | **Done.** OpenAlex + iCite, real recorded responses. `config/journals_sjr.csv` populated from a real SCImago export (31/32 journals). | `src/yir/enrich.py`, `scripts/build_journals_sjr.py` |
+| Iteration 1, step 6: stream, select, build | **Done**, core v0.2 scope (year-selector UI, weight explorer, citation export, "new since last visit" deferred). Verified with a real 10-paper demo build, not just unit tests. | `src/yir/stream.py`, `select.py`, `build.py`, `template/index.src.html` |
+| Iteration 1, step 7: cli, run report, retraction checker | **Done.** `yir run` orchestration is fully tested offline (every network stage injected); never run live (no `ANTHROPIC_API_KEY` here). | `src/yir/cli.py`, `scripts/check_retractions.py`, `REVIEW_CHECKLIST.md` |
+| Tests | 171 passing, all offline. CI runs ruff + pytest on `yir-engine/**` (`.github/workflows/yir-engine-tests.yml`). | `tests/` |
+| Independent review | **Not done.** `REVIEW_CHECKLIST.md` exists; nothing on it has been ticked by anyone other than the builder. | `REVIEW_CHECKLIST.md` |
+| First live run | **Not done.** Needs `ANTHROPIC_API_KEY` (and ideally `NCBI_API_KEY`/`OPENALEX_API_KEY`) that this environment doesn't have. | `yir run --window current` |
 
 **Checkpoint result** (10 hand-filled pilot papers, `python -m yir.checkpoint`): effective importance C 55%, S 44%, A 1%. No dominance or collinearity warnings. The pilot's problem, where relevance explained ~77% of rank variance, is resolved. A carries ~1% because there are no citations yet and the journal prior barely varies within tier A. This is accepted for a current-year review and expected to rise as citations accrue.
 
@@ -38,6 +44,12 @@
 - Step 3 needs **recorded PubMed XML fixtures**, which don't exist yet. First write `scripts/record_fixtures.py`. It is the one live-network script: efetch XML for the 83 pilot PMIDs plus ~10 Mendelian randomisation decoys and ~5 erratum/comment records, saved to `tests/fixtures/raw_xml/`. Run it once with `NCBI_API_KEY`, then commit the XML.
 - CI ruff runs the current default rule set, which is stricter than older ruff. Use `X | None`, not `Optional[X]` (UP045). Use `re.DOTALL`, not `re.S`. Prefer dict literals over `dict()`. Use `int(np.rint(x))` for numpy rounding.
 - Bri-gest repo rules still apply: whole-file rewrites for tool HTML, `yir_*` storage keys, no `?.`/`??` in page JS, a single delegated `data-action` listener, `esc()` on all data strings. The page template already follows them. Keep it that way when step 6 generates `../yir/index.html`.
+
+### Changes from 0.8
+
+- Iteration 1 (steps 1–7) marked code-complete in the status table above. No design changes --
+  this version bump just records the handover being finished and points at
+  `REVIEW_CHECKLIST.md` for what's still outstanding before any public hosting.
 
 ### Changes from 0.7
 
