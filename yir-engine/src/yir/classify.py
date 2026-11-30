@@ -113,11 +113,44 @@ def _normalise_decimal_point(text: str) -> str:
     return text.replace("·", ".")
 
 
+_NUMBER_WORD_ONES = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+    "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
+    "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_NUMBER_WORD_TENS = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+    "eighty": 80, "ninety": 90,
+}
+_NUMBER_WORD_RE = re.compile(
+    r"\b(" + "|".join(sorted({*_NUMBER_WORD_ONES, *_NUMBER_WORD_TENS}, key=len, reverse=True)) + r")"
+    r"(?:[\s-](" + "|".join(sorted(_NUMBER_WORD_ONES, key=len, reverse=True)) + r"))?\b",
+    re.IGNORECASE,
+)
+
+
+def _words_to_digits(text: str) -> str:
+    """Standard scientific-writing style spells out small counts ("Eighteen studies", "Seventy
+    seven participants", "Twelve weeks") where the LLM (reasonably) reports the digit form --
+    without this, guard_numbers_in_result would false-positive on every such paper. Applied to
+    both sides (same pattern as _normalise_decimal_point) in case the model itself ever spells a
+    number out. Deliberately covers only 0-99: these are common-word false-positive risk (e.g.
+    "one", "two" as pronouns) traded for catching the much more common spelled-out-count case;
+    genuinely fabricated multi-digit statistics (odds ratios, percentages, large Ns) are unaffected."""
+    def repl(match: re.Match) -> str:
+        first, second = match.group(1).lower(), match.group(2)
+        value = _NUMBER_WORD_TENS.get(first, _NUMBER_WORD_ONES.get(first, 0))
+        if second:
+            value += _NUMBER_WORD_ONES.get(second.lower(), 0)
+        return str(value)
+    return _NUMBER_WORD_RE.sub(repl, text)
+
+
 def guard_numbers_in_result(result: str, abstract_text: str) -> list[str]:
     """Guard 1: every number in `result` must appear in the abstract. Returns the numbers that
     don't (empty list = guard passes). A failure routes the record to the review queue."""
-    result_n = _normalise_decimal_point(result)
-    abstract_n = _normalise_decimal_point(abstract_text)
+    result_n = _words_to_digits(_normalise_decimal_point(result))
+    abstract_n = _words_to_digits(_normalise_decimal_point(abstract_text))
     return [n for n in re.findall(r"\d+(?:\.\d+)?", result_n) if n not in abstract_n]
 
 

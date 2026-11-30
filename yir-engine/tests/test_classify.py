@@ -79,6 +79,17 @@ def test_guard_numbers_normalises_middle_dot_decimal_point():
     assert classify.guard_numbers_in_result("-5.9% to -8.7%", abstract_text) == []
 
 
+def test_guard_numbers_normalises_spelled_out_abstract_numbers():
+    """Real bug this guards against (live run, 2026-11-30): standard scientific-writing style
+    spells out small counts ("Eighteen studies", "Seventy seven participants", "Twelve weeks")
+    -- the LLM reporting the same count as a digit should not be flagged as fabricated."""
+    assert classify.guard_numbers_in_result("18 studies were included", "Eighteen studies were included.") == []
+    assert classify.guard_numbers_in_result("77 studies", "Seventy seven studies were identified.") == []
+    assert classify.guard_numbers_in_result("At 12 weeks", "Twelve weeks after treatment began") == []
+    # a genuinely fabricated number is still caught -- the normalisation doesn't swallow real failures
+    assert "42" in classify.guard_numbers_in_result("42 studies were included", "Eighteen studies were included.")
+
+
 # --- guard 2: evidence_quote must be verbatim -------------------------------------------------
 
 def test_guard_evidence_quote_passes_for_clean_response():
