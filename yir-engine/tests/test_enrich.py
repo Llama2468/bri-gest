@@ -93,8 +93,17 @@ def test_percentile_rank_ties_share_mid_rank():
 
 # --- SJR / journal prior fallback --------------------------------------------------------------
 
-def test_sjr_percentiles_empty_until_populated():
-    assert enrich.load_sjr_percentiles() == {}
+def test_sjr_percentiles_now_populated_from_real_scimago_data():
+    """config/journals_sjr.csv was derived (scripts/build_journals_sjr.py) from Brian's own
+    SCImago 2025 Medicine export on 30 Nov 2026 -- 31 of the 32 Bri-gest journals resolved.
+    "Endocrinology" (the journal) isn't in that export (its primary SCImago subject area is
+    Biochemistry/Genetics/Molecular Biology, not Medicine) and correctly has no entry here --
+    journal_prior() falls back to the IF-percentile method for it."""
+    sjr = enrich.load_sjr_percentiles()
+    assert len(sjr) == 31
+    assert "Endocrinology" not in sjr
+    assert 0 < sjr["Diabetes Care"] <= 1
+    assert sjr["Lancet Diabetes Endocrinol"] == 1.0  # top of its SCImago category in this export
 
 
 def test_journal_prior_falls_back_to_if_percentile_when_sjr_missing():

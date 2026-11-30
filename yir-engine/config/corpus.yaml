@@ -15,3 +15,7 @@ top_n_per_stream: 100
 boundary_report: [90, 120]
 journal_caps: {"Front Endocrinol (Lausanne)": 15}
 programme_caps: {}
+
+# Human triage queue (YIR_SPEC §6.5). calibration_seed re-uses scoring.yaml's sensitivity seed
+# for determinism, not because the two samples are related.
+triage: {calibration_sample_size: 25, calibration_seed: 20261126}

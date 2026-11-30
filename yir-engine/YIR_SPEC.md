@@ -602,6 +602,10 @@ bri-gest/
 - Banked years are immutable once built; re-processing needs an explicit `--force` and a logged reason.
 - A light-pass retraction checker (`scripts/check_retractions.py`) covers banked years only; it never rescores or touches abstracts (section 7a).
 
+**Resolved (step 6, 30 Nov 2026)**
+
+- **SJR data sourcing.** `scimagojr.com` still blocks programmatic access, but Brian supplied a real SCImago 2025 "Subject Area: Medicine" export from his own account. `scripts/build_journals_sjr.py` derives `config/journals_sjr.csv` from it (31 of 32 Bri-gest journals; "Endocrinology" the journal isn't classified under Medicine in SCImago and falls back to the IF-percentile method). `attention.journal_prior_source` now reads `sjr_category_percentile` with that per-journal fallback. The raw export is gitignored (`yir-engine/.local-data/`), never committed — only the narrow derived table is.
+
 **Open**
 
 1. Should large cohorts (n ≥ 10,000, or multicentre safety questions) be admitted as a sixth design class, with credibility start 0.5? This is less urgent now that the Endocrinology pool is ~265.
@@ -609,4 +613,3 @@ bri-gest/
 3. Is the Themes narrative auto-drafted quarterly for editing, or written by hand?
 4. The NZ availability list (`nz_access.yaml`). Is it maintained by hand, or seeded from the PHARMAC Schedule each year?
 5. Bri-gest abstract policy: align it with the YIR licence gate, or keep verbatim abstracts there (section 7a)?
-6. **SJR data sourcing (step 5, 30 Nov 2026).** `scimagojr.com` blocks programmatic access (Cloudflare 403 on both a plain fetch and an authenticated fetch tool) — `config/journals_sjr.csv` is scaffolded (header only, §6.3/§12) but not populated, and `attention.journal_prior_source` stays `if_percentile_within_brigest` until it is. Needs either a manually exported CSV (if Brian has Scimago access) or a different, actually-fetchable journal-rank source. `enrich.py`'s `journal_prior()` already falls back to the IF-percentile method per-journal, so this doesn't block anything else in step 5 or 6.
