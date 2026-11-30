@@ -1,0 +1,26 @@
+{
+  "domain": "obesity_metabolic",
+  "domains2": [],
+  "qtype": "treatment",
+  "tags": ["orforglipron", "oral GLP-1 RA", "Japanese population"],
+  "take": "Oral orforglipron gave statistically superior placebo-adjusted weight loss in Japanese adults with obesity disease across all three doses at week 72.",
+  "result": "Week 72 weight change -5.9% to -8.7% vs -0.6% placebo, all p<0.0001",
+  "cross_trial": false,
+  "industry": true,
+  "appraisal": {
+    "outcome_type": "unvalidated_surrogate",
+    "analysis": "primary",
+    "masking": "blinded",
+    "events": null,
+    "guideline_method": "na",
+    "sr_included_designs": "na",
+    "sr_registered": "na",
+    "sr_certainty_rating": "na",
+    "evidence_quote": "Co-primary endpoints were mean percentage change in bodyweight and percentage of participants with at least 5% bodyweight reduction from baseline to week 72"
+  },
+  "salience": {
+    "relevance_7": 5,
+    "newsworthy_7": 4,
+    "rationale": "Confirms oral GLP-1 efficacy in a new population (Japanese), consistent with global phase 3 data; not a new mechanism."
+  }
+}

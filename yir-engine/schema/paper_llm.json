@@ -1,0 +1,248 @@
+{
+  "$defs": {
+    "ClassifyAppraisal": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome_type": {
+          "enum": [
+            "hard",
+            "validated_surrogate",
+            "unvalidated_surrogate",
+            "na"
+          ],
+          "title": "Outcome Type",
+          "type": "string"
+        },
+        "analysis": {
+          "enum": [
+            "primary",
+            "secondary",
+            "post_hoc",
+            "na"
+          ],
+          "title": "Analysis",
+          "type": "string"
+        },
+        "masking": {
+          "enum": [
+            "blinded",
+            "open_objective",
+            "open_subjective",
+            "na"
+          ],
+          "title": "Masking",
+          "type": "string"
+        },
+        "events": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Events"
+        },
+        "guideline_method": {
+          "enum": [
+            "grade",
+            "other",
+            "none",
+            "na"
+          ],
+          "title": "Guideline Method",
+          "type": "string"
+        },
+        "sr_included_designs": {
+          "enum": [
+            "rct",
+            "mixed",
+            "observational",
+            "na"
+          ],
+          "title": "Sr Included Designs",
+          "type": "string"
+        },
+        "sr_registered": {
+          "enum": [
+            "yes",
+            "no",
+            "na"
+          ],
+          "title": "Sr Registered",
+          "type": "string"
+        },
+        "sr_certainty_rating": {
+          "enum": [
+            "yes",
+            "no",
+            "na"
+          ],
+          "title": "Sr Certainty Rating",
+          "type": "string"
+        },
+        "evidence_quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "<=25-word verbatim span from the abstract",
+          "title": "Evidence Quote"
+        }
+      },
+      "required": [
+        "outcome_type",
+        "analysis",
+        "masking",
+        "guideline_method",
+        "sr_included_designs",
+        "sr_registered",
+        "sr_certainty_rating"
+      ],
+      "title": "ClassifyAppraisal",
+      "type": "object"
+    },
+    "ClassifySalience": {
+      "additionalProperties": false,
+      "properties": {
+        "relevance_7": {
+          "maximum": 7,
+          "minimum": 1,
+          "title": "Relevance 7",
+          "type": "integer"
+        },
+        "newsworthy_7": {
+          "maximum": 7,
+          "minimum": 1,
+          "title": "Newsworthy 7",
+          "type": "integer"
+        },
+        "rationale": {
+          "maxLength": 200,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "relevance_7",
+        "newsworthy_7",
+        "rationale"
+      ],
+      "title": "ClassifySalience",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The LLM's strict-JSON contract (YIR_SPEC \u00a75 \"Required outputs\"). Deliberately excludes\nnz_available (config/nz_access.yaml, not the LLM) and anything scored/enriched later.",
+  "properties": {
+    "domain": {
+      "enum": [
+        "diabetes_metabolism",
+        "obesity_metabolic",
+        "lipids",
+        "thyroid",
+        "pituitary",
+        "adrenal",
+        "bone_calcium",
+        "reproductive_endocrinology",
+        "pregnancy_endocrinology",
+        "neuroendocrine",
+        "genetics",
+        "acute_endocrinology",
+        "research_qi"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "domains2": {
+      "items": {
+        "enum": [
+          "diabetes_metabolism",
+          "obesity_metabolic",
+          "lipids",
+          "thyroid",
+          "pituitary",
+          "adrenal",
+          "bone_calcium",
+          "reproductive_endocrinology",
+          "pregnancy_endocrinology",
+          "neuroendocrine",
+          "genetics",
+          "acute_endocrinology",
+          "research_qi"
+        ],
+        "type": "string"
+      },
+      "title": "Domains2",
+      "type": "array"
+    },
+    "qtype": {
+      "enum": [
+        "treatment",
+        "diagnostics",
+        "prognosis_risk",
+        "mechanism",
+        "new_entities_genetics",
+        "health_services",
+        "research_methods"
+      ],
+      "title": "Qtype",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "take": {
+      "title": "Take",
+      "type": "string"
+    },
+    "result": {
+      "title": "Result",
+      "type": "string"
+    },
+    "cross_trial": {
+      "title": "Cross Trial",
+      "type": "boolean"
+    },
+    "industry": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Industry"
+    },
+    "appraisal": {
+      "$ref": "#/$defs/ClassifyAppraisal"
+    },
+    "salience": {
+      "$ref": "#/$defs/ClassifySalience"
+    }
+  },
+  "required": [
+    "domain",
+    "qtype",
+    "take",
+    "result",
+    "cross_trial",
+    "industry",
+    "appraisal",
+    "salience"
+  ],
+  "title": "ClassifyOutput",
+  "type": "object"
+}
