@@ -9,5 +9,6 @@ yir-engine/data/raw/
 yir-engine/.venv/
 yir-engine/src/*.egg-info/
 yir-engine/.local-data/
+yir-engine/runs/
 __pycache__/
 .pytest_cache/

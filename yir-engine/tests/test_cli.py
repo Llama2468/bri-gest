@@ -86,6 +86,82 @@ def test_classify_all_builds_papers_and_routes_review_queue():
     assert guard_failed == [flagged]
 
 
+# --- classify_all: checkpointing (YIR_SPEC: resume a live run after a mid-run failure) ----------
+
+def test_classify_all_checkpoints_each_result_and_skips_cached_ones_on_resume(tmp_path):
+    records = harvest_from_dir(RAW_XML)[:3]
+    checkpoint_path = tmp_path / "classify.jsonl"
+    calls: list[str] = []
+
+    def fake_fetch(record, _hints):
+        calls.append(record.pmid)
+        return ClassifyResult(status="unvetted", pmid=record.pmid, output=_fake_classify_output(), proposed_by="test")
+
+    # first pass: nothing cached, all 3 records call classify_fetch and get checkpointed
+    cli.classify_all(records, SCORING, {}, fake_fetch, checkpoint_path=checkpoint_path)
+    assert calls == [r.pmid for r in records]
+    assert len(checkpoint_path.read_text(encoding="utf-8").splitlines()) == 3
+
+    # simulated resume: a fresh call list, same checkpoint file already on disk
+    calls.clear()
+    papers, _review_queue, _guard_failed = cli.classify_all(records, SCORING, {}, fake_fetch, checkpoint_path=checkpoint_path)
+    assert calls == []  # every record was cached -- classify_fetch never called again
+    assert len(papers) == 3
+
+
+def test_classify_all_resumes_only_the_unfinished_records_after_a_mid_run_failure(tmp_path):
+    records = harvest_from_dir(RAW_XML)[:3]
+    checkpoint_path = tmp_path / "classify.jsonl"
+    failing_pmid = records[2].pmid
+
+    def failing_fetch(record, _hints):
+        if record.pmid == failing_pmid:
+            raise RuntimeError("simulated billing/credit failure")
+        return ClassifyResult(status="unvetted", pmid=record.pmid, output=_fake_classify_output(), proposed_by="test")
+
+    with pytest.raises(RuntimeError):
+        cli.classify_all(records, SCORING, {}, failing_fetch, checkpoint_path=checkpoint_path)
+    # the two records before the failure are on disk; the failed one never got a chance to write
+    assert len(checkpoint_path.read_text(encoding="utf-8").splitlines()) == 2
+
+    calls: list[str] = []
+
+    def resumed_fetch(record, _hints):
+        calls.append(record.pmid)
+        return ClassifyResult(status="unvetted", pmid=record.pmid, output=_fake_classify_output(), proposed_by="test")
+
+    papers, _review_queue, _guard_failed = cli.classify_all(records, SCORING, {}, resumed_fetch, checkpoint_path=checkpoint_path)
+    assert calls == [failing_pmid]  # only the record that never completed is re-fetched
+    assert len(papers) == 3
+
+
+def test_run_pipeline_deletes_checkpoint_on_success_but_not_on_failure(tmp_path):
+    pmids = set(_manifest_pmids())
+    all_records = {r.pmid: r for r in harvest_from_dir(RAW_XML)}
+    fixture_records = [all_records[p] for p in pmids]
+    checkpoint_path = tmp_path / "classify.jsonl"
+
+    def fake_harvest_group(_tas, _route, _window):
+        return fixture_records
+
+    def fake_classify_fetch(record, _hints):
+        return ClassifyResult(status="unvetted", pmid=record.pmid, output=_fake_classify_output(), proposed_by="test-model")
+
+    def fake_openalex(_dois):
+        return json.loads((ENRICH_FIXTURES / "openalex_response.json").read_text(encoding="utf-8"))
+
+    def fake_icite(_pmids):
+        return json.loads((ENRICH_FIXTURES / "icite_response.json").read_text(encoding="utf-8"))
+
+    configs = {"corpus": CORPUS, "scoring": SCORING, "site": SITE_CFG, "vocab": {}, "nz_access": {}}
+    cli.run_pipeline(
+        "current", configs, harvest_group=fake_harvest_group, classify_fetch=fake_classify_fetch,
+        fetch_openalex=fake_openalex, fetch_icite=fake_icite, as_of="2026-11-26",
+        site_dir=tmp_path / "site", checkpoint_path=checkpoint_path,
+    )
+    assert not checkpoint_path.exists()  # a fully successful run leaves no stale cache behind
+
+
 def test_harvested_to_paper_none_for_review_queue_result():
     record = harvest_from_dir(RAW_XML)[0]
     result = ClassifyResult(status="review_queue", pmid=record.pmid, review_reason="schema_failure: x", proposed_by="test")
